@@ -2,8 +2,10 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-interface Env {
-  USONIAN_TEST_SITE?: string;
+import { storefront } from "../storefront/http";
+import type { StoreEnv } from "../storefront/http";
+
+interface Env extends StoreEnv {
   ASSETS: Fetcher;
   DB: D1Database;
   IMAGES: {
@@ -28,6 +30,8 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const shopResponse = await storefront(request, env);
+    if (shopResponse) return shopResponse;
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
@@ -45,10 +49,11 @@ const worker = {
     if (env.USONIAN_TEST_SITE !== "1") return response;
     const testResponse = new Response(response.body, response);
     testResponse.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    if (/^\/shop\/admin(?:\/|$)/.test(url.pathname)) testResponse.headers.set("Cache-Control", "no-store");
     if (!testResponse.headers.get("content-type")?.includes("text/html")) return testResponse;
     return new HTMLRewriter().on("body", {
       element(element) {
-        element.prepend('<style>@media print{.usonian-test-banner{display:none!important}}</style><aside class="usonian-test-banner" style="background:#6a291c;color:white;padding:12px;text-align:center;font:16px sans-serif;position:relative;z-index:9999">TEST SITE — Rust development · <a style="color:white;text-decoration:underline" href="/side-template/?engine=rust">Side / Top</a> · <a style="color:white;text-decoration:underline" href="/rust-fretboard/">Rust Fretboard</a> · <a style="color:white;text-decoration:underline" href="/rust-headstock/">Headstock</a> · <a style="color:white;text-decoration:underline" href="https://usonianguitar.com">Production website</a></aside>', { html: true });
+        element.prepend('<style>@media print{.usonian-test-banner{display:none!important}}</style><aside class="usonian-test-banner" style="background:#6a291c;color:white;padding:12px;text-align:center;font:16px sans-serif;position:relative;z-index:9999">TEST SITE — Usonian Guitar Co. · <a style="color:white;text-decoration:underline" href="/shop/">Test Shop</a> · <a style="color:white;text-decoration:underline" href="/side-template/?engine=rust">Side / Top</a> · <a style="color:white;text-decoration:underline" href="/rust-fretboard/">Rust Fretboard</a> · <a style="color:white;text-decoration:underline" href="/rust-headstock/">Headstock</a> · <a style="color:white;text-decoration:underline" href="https://usonianguitar.com">Production website</a></aside>', { html: true });
       },
     }).transform(testResponse);
   },

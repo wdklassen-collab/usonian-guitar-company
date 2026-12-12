@@ -15,6 +15,7 @@
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "bash scripts/sites-env.sh -- drizzle-kit generate",
     "build:cnc": "node scripts/build-cnc.mjs && node --test tests/cnc-import-ui.test.mjs",
+    "test:shop": "USONIAN_TEST_SITE=1 npm run build && node --test tests/storefront.test.mjs",
     "test:cnc": "node --test tests/cnc-template.test.mjs",
     "prebuild": "npm run test:cnc && npm run build:cnc",
     "backend:build": "bash backend/scripts/build-wasm.sh",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
+    "@cloudflare/workers-types": "4.20260702.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
