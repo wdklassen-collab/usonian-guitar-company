@@ -3,7 +3,7 @@
 import {useMemo,useState} from 'react';
 import styles from './page.module.css';
 
-type Unit='in'|'mm';
+import {convertScale,fretRows,type Unit} from './measurements';
 
 export default function FretSpacingCalculator(){
   const [scale,setScale]=useState(25.4);
@@ -15,16 +15,13 @@ export default function FretSpacingCalculator(){
   const safeFrets=Math.min(36,Math.max(1,Math.round(Number.isFinite(frets)?frets:24)));
   const suffix=unit==='in'?'in':'mm';
 
-  const rows=useMemo(()=>{
-    const out:{fret:number;fromNut:number;fromPrevious:number}[]=[];
-    let previous=0;
-    for(let n=1;n<=safeFrets;n++){
-      const fromNut=safeScale*(1-Math.pow(2,-n/12));
-      out.push({fret:n,fromNut,fromPrevious:fromNut-previous});
-      previous=fromNut;
-    }
-    return out;
-  },[safeScale,safeFrets]);
+  const rows=useMemo(()=>fretRows(safeScale,safeFrets),[safeScale,safeFrets]);
+
+  function changeUnit(next:Unit){
+    if(next===unit)return;
+    setScale(convertScale(safeScale,unit,next));
+    setUnit(next);
+  }
 
   function reset(){setScale(25.4);setUnit('in');setFrets(24);setPrecision(3);}
   function applyPreset(value:number,presetUnit:Unit){setScale(value);setUnit(presetUnit);}
@@ -43,14 +40,14 @@ export default function FretSpacingCalculator(){
   }
 
   return <div className={styles.page}>
-    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
+    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>v1.0.1 · Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
     <main className={styles.main}>
       <aside className={styles.aside}>
         <div className={styles.card}>
           <h2>Scale</h2>
           <div className={styles.grid}>
-            <label className={styles.label}>Scale length<input className={styles.input} type="number" min="0.01" step="0.01" value={scale} onChange={e=>setScale(Number(e.target.value))}/></label>
-            <label className={styles.label}>Units<select className={styles.select} value={unit} onChange={e=>setUnit(e.target.value as Unit)}><option value="in">Inches</option><option value="mm">Millimeters</option></select></label>
+            <label className={styles.label}>Scale length<input className={styles.input} type="number" min="0.01" step="any" value={scale} onChange={e=>setScale(Number(e.target.value))}/></label>
+            <label className={styles.label}>Units<select className={styles.select} value={unit} onChange={e=>changeUnit(e.target.value as Unit)}><option value="in">Inches</option><option value="mm">Millimeters</option></select></label>
             <label className={styles.label}>Number of frets<input className={styles.input} type="number" min="1" max="36" step="1" value={frets} onChange={e=>setFrets(Number(e.target.value))}/></label>
             <label className={styles.label}>Decimals<select className={styles.select} value={precision} onChange={e=>setPrecision(Number(e.target.value))}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option></select></label>
           </div>
