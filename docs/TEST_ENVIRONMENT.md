@@ -56,3 +56,8 @@ The test storefront is at https://test.usonianguitar.com/shop/. The listing wiza
 4. Add a test listing with a photo, one or more priced SKUs, and optional video. Publish it to the test shop, add it to the cart, and complete checkout with a Stripe test card. Confirm exactly one paid order appears in the dashboard.
 
 The test checkout uses USD, collects a U.S. shipping address, and excludes shipping fees and sales tax. Catalog availability is managed per option. Stock counts, cross-marketplace inventory sync and live checkout are outside this test implementation.
+
+
+## Fret spacing calculator — December 23, 2026
+
+Production was reproduced with incorrect unit switching: 24/24 inch rows matched reference measurements for 25.4, 24.75 and 25.5 inches, while the millimeter switch relabeled the same numbers. Fixed the conversion handler and extracted the existing fret formula into a testable helper. `node --test tests/fret-spacing.test.mjs` passed all four cases locally, including all 24 fret positions and consecutive distances in both units, repeated conversions and metric presets. This change is confined to the test branch until production promotion is authorized; hosted verification is pending deployment.
