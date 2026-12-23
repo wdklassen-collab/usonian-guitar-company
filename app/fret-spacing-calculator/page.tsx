@@ -40,7 +40,7 @@ export default function FretSpacingCalculator(){
   }
 
   return <div className={styles.page}>
-    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
+    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>v1.0.1 · Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
     <main className={styles.main}>
       <aside className={styles.aside}>
         <div className={styles.card}>
