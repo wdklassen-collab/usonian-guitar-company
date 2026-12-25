@@ -138,6 +138,8 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#exportTop">Skip to export controls</a>
+<a class="skip" href="/accessibility/">Accessibility and help</a>
 <header>
   <h1>Usonian Side Template Generator</h1>
   <p>Measured and calculated body outlines · developed side contours</p>
@@ -207,19 +209,20 @@
 
 <section class="workspace">
   <div class="tabs">
-    <button class="tab active" data-view="top">Top View</button>
-    <button class="tab" data-view="side">Side Template</button>
-    <button class="tab" data-view="combined">Combined</button>
+    <button aria-pressed="true" class="tab active" data-view="top">Top View</button>
+    <button aria-pressed="false" class="tab" data-view="side">Side Template</button>
+    <button aria-pressed="false" class="tab" data-view="combined">Combined</button>
   </div>
 
-  <div class="statbar">
+  <div role="alert" id="geometry-error"></div>
+  <div class="statbar" role="status" aria-atomic="true" id="measurements">
     <div class="stat" id="statBody"></div>
     <div class="stat" id="statWidth"></div>
     <div class="stat" id="statRadius"></div>
     <div class="stat" id="statDepth"></div>
   </div>
 
-  <div class="canvas" id="canvas"></div>
+  <div class="canvas" id="canvas" role="region" aria-label="Template drawing" aria-describedby="measurements" tabindex="0"></div>
 </section>
 </main>
 
@@ -528,11 +531,13 @@ function combinedSVG(p,g,standalone=false){
 }
 
 function render(){
+  document.getElementById('geometry-error').textContent='';
   const p=readInputs();
   let g;
   try{ g=sampleGeometry(p); }
   catch(error){
-    document.getElementById('canvas').textContent=error.message;
+    document.getElementById('geometry-error').textContent=error.message;
+    document.getElementById('canvas').replaceChildren();
     document.getElementById('statDepth').textContent='Check dimensions';
     return;
   }
@@ -581,7 +586,7 @@ document.getElementById('exportCombined').addEventListener('click',exportCombine
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.addEventListener('click',()=>{
     currentView=btn.dataset.view;
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===btn); b.setAttribute('aria-pressed',String(b===btn));});
     render();
   });
 });

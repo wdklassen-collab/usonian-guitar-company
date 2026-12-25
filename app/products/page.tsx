@@ -1,3 +1,5 @@
+export const metadata = { title: "Product Catalog | Usonian Guitar Co." };
+
 const etsy = "https://www.etsy.com/shop/usonianguitarco";
 const categories = [
   {title:"Neck & Bridge Centering Guides", description:"Alignment tools for locating the instrument centerline and positioning necks and bridges accurately.", query:"centering"},
@@ -8,12 +10,14 @@ const categories = [
   {title:"Other Jigs & Templates", description:"Practical shop-developed tools and accessories for accurate, repeatable lutherie.", query:"jig"},
 ];
 export default function ProductCatalog() {
-  return <main>
+  return <>
+    <a className="skip" href="#content">Skip to content</a>
     <header className="site-header">
       <a className="brand brand-logo" href="/" aria-label="Usonian Guitar Co. home"><img src="/usonian-wordmark.svg" alt="Usonian Guitar Co."/></a>
       <nav aria-label="Primary navigation"><a href="/">Home</a><a href="/products/">Products</a><a href="/products-services/">Products & Services</a><a href="/#tools">Tools</a><a href="/#contact">Contact</a></nav>
       <a className="header-shop" href={etsy} target="_blank" rel="noopener noreferrer">Shop Etsy</a>
     </header>
+    <main id="content" tabIndex={-1}>
     <section className="section products products-services">
       <div className="section-heading">
         <p className="eyebrow">Usonian Guitar Co. · Workshop-made tooling</p>
@@ -32,6 +36,7 @@ export default function ProductCatalog() {
       <p style={{marginTop:"2rem",opacity:0.75}}>For current product photographs, dimensions, variants, prices, and availability, visit the linked Etsy listings.</p>
     </section>
     <section className="contact"><p className="eyebrow">Custom work</p><h2>Need a specialized jig?</h2><p>Send a sketch, dimensions or an idea. We design and manufacture custom tools for builders.</p><a className="button primary" href="mailto:usonianguitar@outlook.com?subject=Custom%20Tool%20Inquiry">Get in touch</a></section>
-    <footer><a className="brand" href="/"><img className="brand-mark-image" src="/usonian-shield-diamond.svg" alt="Usonian Guitar Co. shield logo"/><span>Usonian Guitar Co.</span></a><p>Independent lutherie tools from Colorado.</p><div><a href={etsy} target="_blank" rel="noopener noreferrer">Etsy Store</a><a href="/products-services/">Products & Services</a><a href="/">Home</a></div><small>© {new Date().getFullYear()} Usonian Guitar Co., LLC</small></footer>
-  </main>;
+    </main>
+    <footer><a className="brand" href="/"><img className="brand-mark-image" src="/usonian-shield-diamond.svg" alt="Usonian Guitar Co. shield logo"/><span>Usonian Guitar Co.</span></a><p>Independent lutherie tools from Colorado.</p><div><a href={etsy} target="_blank" rel="noopener noreferrer">Etsy Store</a><a href="/products-services/">Products & Services</a><a href="/">Home</a><a href="/accessibility/">Accessibility</a></div><small>© {new Date().getFullYear()} Usonian Guitar Co., LLC</small></footer>
+  </>;
 }

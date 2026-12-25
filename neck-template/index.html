@@ -12,6 +12,8 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#zoomFit">Skip to preview</a>
+<a class="skip" href="/accessibility/">Accessibility and help</a>
 <header><h1>USONIAN GUITAR CO. — NECK TEMPLATE GENERATOR</h1><p><strong>Version 1.2.3</strong> · Side profile · Bolt-on neck</p></header>
 <main>
 <section class="panel" aria-label="Neck inputs">
@@ -63,9 +65,16 @@
 </section>
 
 <section class="panel">
-<div class="summary"><div><small>Joint position</small><strong id="sJoint">—</strong></div><div><small>Neck-plane length</small><strong id="sPlane">—</strong></div><div><small>Heel radius</small><strong id="sRadius">—</strong></div><div><small>Overall length</small><strong id="sOverall">—</strong></div></div>
-<div class="preview-toolbar"><button id="zoomFit" type="button" class="secondary">Fit View</button><span id="viewStatus">100% · 0°</span><span>Wheel: zoom · Right-drag: rotate · Ctrl + right-drag: pan</span></div>
-<div class="preview-wrap"><svg id="preview" xmlns="http://www.w3.org/2000/svg" aria-label="Neck side-profile preview"></svg></div>
+<div class="summary" role="status" aria-atomic="true" id="measurements"><div><small>Joint position</small><strong id="sJoint">—</strong></div><div><small>Neck-plane length</small><strong id="sPlane">—</strong></div><div><small>Heel radius</small><strong id="sRadius">—</strong></div><div><small>Overall length</small><strong id="sOverall">—</strong></div></div>
+<div class="view-buttons" role="group" aria-label="Adjust preview"><button type="button" data-adjust="plus">Zoom in</button><button type="button" data-adjust="minus">Zoom out</button><button type="button" data-adjust="left">Pan left</button><button type="button" data-adjust="right">Pan right</button><button type="button" data-adjust="up">Pan up</button><button type="button" data-adjust="down">Pan down</button><button type="button" data-adjust="ccw">Rotate left</button><button type="button" data-adjust="cw">Rotate right</button></div>
+<div class="view-buttons" id="pointTools">
+  <label>Transition point <select id="pointChoice"><option value="start">Start</option><option value="control">Control</option><option value="end">End</option></select></label>
+  <button type="button" data-step="-1,0">Left</button><button type="button" data-step="1,0">Right</button>
+  <button type="button" data-step="0,-1">Up</button><button type="button" data-step="0,1">Down</button>
+  <span>Move 0.1 mm per step</span><span id="pointPosition" role="status"></span>
+</div>
+<div class="preview-toolbar"><button id="zoomFit" type="button" class="secondary">Fit View</button><span id="viewStatus" role="status">100% · 0°</span><span>Wheel: zoom · Right-drag: rotate · Ctrl + right-drag: pan</span></div>
+<div class="preview-wrap" tabindex="0" role="region" aria-label="Scrollable neck drawing"><svg id="preview" xmlns="http://www.w3.org/2000/svg" aria-label="Neck side-profile preview"></svg></div>
 <div class="legend"><span><i class="swatch neck"></i>Neck wood</span><span><i class="swatch board"></i>Fretboard</span><span><i class="swatch nut"></i>Nut</span><span><i class="swatch datum"></i>Reference geometry</span></div>
 </section>
 </main>
@@ -144,7 +153,31 @@ function updateTransitionReadout(g){const el=$("transitionReadout");if(g.transit
 function attachTransitionEditor(svg,g){if(!svg.querySelector("#TRANSITION_EDITOR"))return;const controls=svg.querySelector(".edit-controls"),curve=svg.querySelector(".edit-curve"),hit=svg.querySelector(".edit-hit"),locate=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.querySelector("#VIEW_CONTENT").getScreenCTM().inverse())},setActive=v=>{transitionEditorActive=v;controls.style.display=v?"":"none"},refresh=()=>{g.woodPath=woodPathFor(g,g.points);svg.querySelector("#NECK_OUTLINE .neck").setAttribute("d",g.woodPath);svg.querySelector(".edit-guide").setAttribute("d",`M ${g.points.start.x} ${g.points.start.y} L ${g.points.control.x} ${g.points.control.y} L ${g.points.end.x} ${g.points.end.y}`);const d=`M ${g.points.start.x} ${g.points.start.y} Q ${g.points.control.x} ${g.points.control.y} ${g.points.end.x} ${g.points.end.y}`;curve.setAttribute("d",d);hit.setAttribute("d",d);for(const c of svg.querySelectorAll(".edit-handle")){const p=g.points[c.dataset.point];c.setAttribute("cx",p.x);c.setAttribute("cy",p.y)}currentGeometry=g;currentSvg=svgFor(g,false);updateTransitionReadout(g)};svg.addEventListener("pointerdown",e=>{if(e.button===2||e.target.closest?.("#TRANSITION_EDITOR"))return;setActive(false)});hit.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.stopPropagation();setActive(true)});for(const h of svg.querySelectorAll(".edit-handle")){h.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();setActive(true);h.setPointerCapture(e.pointerId)});h.addEventListener("pointermove",e=>{if(!h.hasPointerCapture(e.pointerId))return;const p=locate(e),key=h.dataset.point;if(!transitionEdit)transitionEdit=structuredClone(g.points);transitionEdit[key]={x:p.x,y:p.y};g.points=transitionEdit;refresh()})}}
 function applyPreviewView(svg,g){const base=svg.dataset.baseViewBox.split(/\s+/).map(Number),[bx,by,bw,bh]=base,nw=bw/previewZoom,nh=bh/previewZoom,focusX=bx+bw/2+previewPanX,focusY=by+bh/2+previewPanY;svg.setAttribute("viewBox",`${focusX-nw/2} ${focusY-nh/2} ${nw} ${nh}`);svg.querySelector("#VIEW_CONTENT").setAttribute("transform",`rotate(${previewRotation} ${focusX} ${focusY})`);$("viewStatus").textContent=`${Math.round(previewZoom*100)}% · ${Math.round(previewRotation)}°`}
 function attachViewportControls(svg,g){let drag=null;svg.addEventListener("contextmenu",e=>e.preventDefault());svg.addEventListener("wheel",e=>{e.preventDefault();const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const before=pt.matrixTransform(svg.getScreenCTM().inverse());previewZoom=Math.max(.2,Math.min(20,previewZoom*(e.deltaY<0?1.15:1/1.15)));applyPreviewView(svg,g);const after=pt.matrixTransform(svg.getScreenCTM().inverse());previewPanX+=before.x-after.x;previewPanY+=before.y-after.y;applyPreviewView(svg,g)},{passive:false});svg.addEventListener("pointerdown",e=>{if(e.button!==2)return;e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY,panX:previewPanX,panY:previewPanY,rotation:previewRotation,mode:e.ctrlKey?"pan":"rotate",vb:svg.getAttribute("viewBox").split(/\s+/).map(Number)};svg.setPointerCapture(e.pointerId)});svg.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.mode==="pan"){previewPanX=drag.panX-dx*drag.vb[2]/svg.clientWidth;previewPanY=drag.panY-dy*drag.vb[3]/svg.clientHeight}else previewRotation=drag.rotation+dx*.35;applyPreviewView(svg,g)});const stop=e=>{if(drag&&e.pointerId===drag.id)drag=null};svg.addEventListener("pointerup",stop);svg.addEventListener("pointercancel",stop)}
-function render(){const m=$("message");try{const p=parameters(),g=geometry(p);currentGeometry=g;currentSvg=svgFor(g,false);const doc=new DOMParser().parseFromString(svgFor(g,true),"image/svg+xml"),node=document.importNode(doc.documentElement,true);node.removeAttribute("width");node.removeAttribute("height");node.id="preview";node.dataset.baseViewBox=node.getAttribute("viewBox");const view=document.createElementNS("http://www.w3.org/2000/svg","g");view.id="VIEW_CONTENT";for(const id of ["NECK_OUTLINE","REFERENCE_LINES","TRANSITION_EDITOR"]){const el=node.querySelector(`#${id}`);if(el)view.appendChild(el)}node.appendChild(view);$("preview").replaceWith(node);applyPreviewView(node,g);attachTransitionEditor(node,g);attachViewportControls(node,g);updateTransitionReadout(g);$("sJoint").textContent=shown(g.joint);$("sPlane").textContent=shown(g.plane);$("sRadius").textContent=shown(g.radius);$("sOverall").textContent=shown(g.maxX-g.minX);if(g.autoRadius)$("heelRadius").value=$("units").value==="in"?(g.radius/25.4).toFixed(3):g.radius.toFixed(2);updateConversions();m.className="status ok";m.textContent="Neck template generated."}catch(e){m.className="status error";m.textContent=e.message}}
+document.querySelectorAll("[data-adjust]").forEach(button => button.onclick = () => {
+  if (!currentGeometry) return;
+  const key = button.dataset.adjust;
+  const delta = 10 / previewZoom;
+  previewZoom = Math.max(.2, Math.min(20, previewZoom * (key==="plus"?1.2:key==="minus"?1/1.2:1)));
+  previewPanX += key==="left"?-delta:key==="right"?delta:0;
+  previewPanY += key==="up"?-delta:key==="down"?delta:0;
+  previewRotation += key==="cw"?5:key==="ccw"?-5:0;
+  applyPreviewView($("preview"),currentGeometry);
+});
+document.querySelectorAll("[data-step]").forEach(button => button.onclick = () => {
+  if (!currentGeometry) return;
+  const [dx,dy] = button.dataset.step.split(",").map(Number);
+  transitionEdit = structuredClone(currentGeometry.points);
+  const point = transitionEdit[$("pointChoice").value];
+  point.x += dx/10;
+  point.y += dy/10;
+  render();
+  $("pointPosition").textContent = "X " + point.x.toFixed(2) + ", Y " + point.y.toFixed(2) + " mm";
+});
+function render(){const m=$("message");try{const p=parameters(),g=geometry(p);currentGeometry=g;currentSvg=svgFor(g,false);const doc=new DOMParser().parseFromString(svgFor(g,true),"image/svg+xml"),node=document.importNode(doc.documentElement,true);node.removeAttribute("width");node.removeAttribute("height");node.id="preview";
+node.setAttribute("role","img");
+node.setAttribute("aria-label","Neck side profile from headstock to heel");
+node.setAttribute("aria-describedby","measurements");
+node.dataset.baseViewBox=node.getAttribute("viewBox");const view=document.createElementNS("http://www.w3.org/2000/svg","g");view.id="VIEW_CONTENT";for(const id of ["NECK_OUTLINE","REFERENCE_LINES","TRANSITION_EDITOR"]){const el=node.querySelector(`#${id}`);if(el)view.appendChild(el)}node.appendChild(view);$("preview").replaceWith(node);applyPreviewView(node,g);attachTransitionEditor(node,g);$("pointTools").style.display=node.querySelector("#TRANSITION_EDITOR")?"":"none";attachViewportControls(node,g);updateTransitionReadout(g);$("sJoint").textContent=shown(g.joint);$("sPlane").textContent=shown(g.plane);$("sRadius").textContent=shown(g.radius);$("sOverall").textContent=shown(g.maxX-g.minX);if(g.autoRadius)$("heelRadius").value=$("units").value==="in"?(g.radius/25.4).toFixed(3):g.radius.toFixed(2);updateConversions();m.className="status ok";m.textContent="Neck template generated."}catch(e){m.className="status error";m.textContent=e.message}}
 function cleanName(){return ($("exportName").value||"Usonian Neck Template").trim().replace(/\.svg$/i,"").replace(/[\\/:*?"<>|]+/g,"-")||"Usonian Neck Template"}
 async function download(){render();if(!currentSvg)return;const name=cleanName()+".svg",blob=new Blob([currentSvg],{type:"image/svg+xml;charset=utf-8"});if("showSaveFilePicker" in window){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:"SVG image",accept:{"image/svg+xml":[".svg"]}}]}),w=await h.createWritable();await w.write(blob);await w.close();$("message").textContent=`Saved “${h.name}”.`;return}catch(e){if(e.name==="AbortError")return}}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function downloadCnc(){render();if(!currentGeometry)return;const name=cleanName()+"-CNC-outline.svg",blob=new Blob([cncSvgFor(currentGeometry)],{type:"image/svg+xml;charset=utf-8"});if("showSaveFilePicker" in window){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:"CNC outline SVG",accept:{"image/svg+xml":[".svg"]}}]}),w=await h.createWritable();await w.write(blob);await w.close();$("message").textContent=`Saved CNC outline “${h.name}”.`;return}catch(e){if(e.name==="AbortError")return}}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);$("message").textContent=`Downloaded CNC outline “${name}”.`}

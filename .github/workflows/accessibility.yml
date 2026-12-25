@@ -1,0 +1,28 @@
+name: Website accessibility
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/ada-accessibility]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false --prefix .audit playwright@1.56.1 axe-core@4.10.3
+      - run: .audit/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test the local site
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > /tmp/access-site.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:5173/ >/dev/null || { cat /tmp/access-site.log; exit 1; }
+          NODE_PATH="$PWD/.audit/node_modules" node tests/accessibility.cjs
