@@ -136,8 +136,34 @@
     .canvas{border:none;padding:0}
   }
 </style>
+<style>
+:focus-visible{outline:3px solid #124f86!important;outline-offset:2px;box-shadow:0 0 0 6px white!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#76695c!important}
+.skip{position:fixed;left:8px;top:8px;z-index:9999;padding:12px;background:white;color:#241e18;text-decoration:underline}
+.skip:not(:focus){left:-10000px;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+@media print{.skip,.access-links,.view-buttons{display:none!important}}
+
+.view-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.view-buttons button{width:auto;padding:6px 10px;min-height:32px}
+@media print{.view-buttons{display:none!important}}
+
+:root{--copper:#9c4b25}
+button.light{background:#625951}
+footer{color:#584e46}
+main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
+@media screen and (max-width:540px){
+ .saved-row,.saved-actions,.field,.buttons,.row,.buttons.three{grid-template-columns:minmax(0,1fr)}
+ main,.layout,.workspace,.panel{overflow-wrap:anywhere}
+ main input,main select,.layout input,.layout select{min-width:0;max-width:100%}
+ .preview-wrap svg#preview,#previewWrap #preview{min-width:0;min-height:0;height:auto}
+ .preview-wrap,#previewWrap{min-height:0}
+}
+</style>
 </head>
 <body>
+<a class="skip" href="#exportTop">Skip to export controls</a>
+<a class="skip" href="/accessibility/">Accessibility and help</a>
 <header>
   <h1>Usonian Side Template Generator</h1>
   <p>Measured and calculated body outlines · developed side contours</p>
@@ -207,19 +233,20 @@
 
 <section class="workspace">
   <div class="tabs">
-    <button class="tab active" data-view="top">Top View</button>
-    <button class="tab" data-view="side">Side Template</button>
-    <button class="tab" data-view="combined">Combined</button>
+    <button aria-pressed="true" class="tab active" data-view="top">Top View</button>
+    <button aria-pressed="false" class="tab" data-view="side">Side Template</button>
+    <button aria-pressed="false" class="tab" data-view="combined">Combined</button>
   </div>
 
-  <div class="statbar">
+  <div role="alert" id="geometry-error"></div>
+  <div class="statbar" role="status" aria-atomic="true" id="measurements">
     <div class="stat" id="statBody"></div>
     <div class="stat" id="statWidth"></div>
     <div class="stat" id="statRadius"></div>
     <div class="stat" id="statDepth"></div>
   </div>
 
-  <div class="canvas" id="canvas"></div>
+  <div class="canvas" id="canvas" role="region" aria-label="Template drawing" aria-describedby="measurements" tabindex="0"></div>
 </section>
 </main>
 
@@ -528,11 +555,13 @@ function combinedSVG(p,g,standalone=false){
 }
 
 function render(){
+  const errorMessage=document.getElementById('geometry-error'); if(errorMessage) errorMessage.textContent='';
   const p=readInputs();
   let g;
   try{ g=sampleGeometry(p); }
   catch(error){
-    document.getElementById('canvas').textContent=error.message;
+    if(errorMessage) errorMessage.textContent=error.message;
+    document.getElementById('canvas').textContent=errorMessage?'':error.message;
     document.getElementById('statDepth').textContent='Check dimensions';
     return;
   }
@@ -581,7 +610,7 @@ document.getElementById('exportCombined').addEventListener('click',exportCombine
 document.querySelectorAll('.tab').forEach(btn=>{
   btn.addEventListener('click',()=>{
     currentView=btn.dataset.view;
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===btn); b.setAttribute('aria-pressed',String(b===btn));});
     render();
   });
 });
