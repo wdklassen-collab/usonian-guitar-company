@@ -1,4 +1,3 @@
-import accessStyles from '../tool-access.css?raw';
 // Bundle the exact checkout's sources. A branch preview must never fetch main.
 import sourceHTML from '../../side-template/index.html?raw';
 import curves from '../../side-template/om-curves.js?raw';
@@ -22,7 +21,7 @@ export async function GET() {
   const html = sourceHTML.slice(0, closingBody) +
     scripts.map(script => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`).join('') +
     sourceHTML.slice(closingBody);
-  return new Response(html.replace("</head>", `<style>${accessStyles}</style></head>`), {
+  return new Response(html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store, max-age=0',
