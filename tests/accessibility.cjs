@@ -5,7 +5,7 @@ const routes = ['','products','products-services','accessibility','fret-spacing-
   'fretboard-generator','neck-template','side-template','radiusdishcreator'];
 
 async function run() {
-  const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHROME_CHANNEL,args:['--enable-unsafe-swiftshader']});
   const errors = [];
   try {
     const page = await browser.newPage();

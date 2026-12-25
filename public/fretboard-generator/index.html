@@ -28,6 +28,30 @@
 }
 
 </style>
+<style>
+:focus-visible{outline:3px solid #124f86!important;outline-offset:2px;box-shadow:0 0 0 6px white!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#76695c!important}
+.skip{position:fixed;left:8px;top:8px;z-index:9999;padding:12px;background:white;color:#241e18;text-decoration:underline}
+.skip:not(:focus){left:-10000px;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+@media print{.skip,.access-links,.view-buttons{display:none!important}}
+
+.view-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.view-buttons button{width:auto;padding:6px 10px;min-height:32px}
+@media print{.view-buttons{display:none!important}}
+
+:root{--copper:#9c4b25}
+button.light{background:#625951}
+footer{color:#584e46}
+main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
+@media screen and (max-width:540px){
+ .saved-row,.saved-actions,.field,.buttons,.row,.buttons.three{grid-template-columns:minmax(0,1fr)}
+ main,.layout,.workspace,.panel{overflow-wrap:anywhere}
+ main input,main select,.layout input,.layout select{min-width:0;max-width:100%}
+ .preview-wrap svg#preview,#previewWrap #preview{min-width:0;min-height:0;height:auto}
+ .preview-wrap,#previewWrap{min-height:0}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#preview">Skip to preview</a>

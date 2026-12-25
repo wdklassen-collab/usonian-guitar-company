@@ -531,13 +531,13 @@ function combinedSVG(p,g,standalone=false){
 }
 
 function render(){
-  document.getElementById('geometry-error').textContent='';
+  const errorMessage=document.getElementById('geometry-error'); if(errorMessage) errorMessage.textContent='';
   const p=readInputs();
   let g;
   try{ g=sampleGeometry(p); }
   catch(error){
-    document.getElementById('geometry-error').textContent=error.message;
-    document.getElementById('canvas').replaceChildren();
+    if(errorMessage) errorMessage.textContent=error.message;
+    document.getElementById('canvas').textContent=errorMessage?'':error.message;
     document.getElementById('statDepth').textContent='Check dimensions';
     return;
   }

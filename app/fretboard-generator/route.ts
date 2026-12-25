@@ -1,9 +1,11 @@
-import accessStyles from '../tool-access.css?raw';
-// Bundle this checkout so previews and production serve their own version.
-import html from '../../public/fretboard-generator/index.html?raw';
+// Bundle the exact checkout so test deployments never fetch production HTML.
+import sourceHTML from '../../public/fretboard-generator/index.html?raw';
 
 export async function GET() {
-  return new Response(html.replace("</head>", `<style>${accessStyles}</style></head>`), {
+  if (!sourceHTML.trim()) {
+    return new Response('Fretboard Generator is temporarily unavailable.', { status: 502 });
+  }
+  return new Response(sourceHTML, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store, max-age=0',
