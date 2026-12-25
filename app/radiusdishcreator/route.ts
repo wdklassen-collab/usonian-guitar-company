@@ -1,5 +1,5 @@
 // Bundle this checkout so previews and production serve their own version.
-import html from '../../radiusdishcreator/index.html?raw';
+import html from './dish.html?raw';
 
 export async function GET() {
   return new Response(html, {
