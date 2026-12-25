@@ -28,17 +28,43 @@
 }
 
 </style>
+<style>
+:focus-visible{outline:3px solid #124f86!important;outline-offset:2px;box-shadow:0 0 0 6px white!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#76695c!important}
+.skip{position:fixed;left:8px;top:8px;z-index:9999;padding:12px;background:white;color:#241e18;text-decoration:underline}
+.skip:not(:focus){left:-10000px;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+@media print{.skip,.access-links,.view-buttons{display:none!important}}
+
+.view-buttons{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.view-buttons button{width:auto;padding:6px 10px;min-height:32px}
+@media print{.view-buttons{display:none!important}}
+
+:root{--copper:#9c4b25}
+button.light{background:#625951}
+footer{color:#584e46}
+main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
+@media screen and (max-width:540px){
+ .saved-row,.saved-actions,.field,.buttons,.row,.buttons.three{grid-template-columns:minmax(0,1fr)}
+ main,.layout,.workspace,.panel{overflow-wrap:anywhere}
+ main input,main select,.layout input,.layout select{min-width:0;max-width:100%}
+ .preview-wrap svg#preview,#previewWrap #preview{min-width:0;min-height:0;height:auto}
+ .preview-wrap,#previewWrap{min-height:0}
+}
+</style>
 </head>
 <body>
+<a class="skip" href="#preview">Skip to preview</a>
+<a class="skip" href="/accessibility/">Accessibility and help</a>
 <header><h1>USONIAN GUITAR CO. — FRETBOARD GENERATOR</h1><p><strong>Version 4.6.0</strong> • Saved Fretboards • Easel 3D STL Export</p></header>
 <main>
 <section class="panel">
 <h2 class="section-title">Saved Fretboards</h2>
 <div class="saved-box">
-<div class="saved-row"><input id="projectName" type="text" placeholder="Name this fretboard"><button id="saveProject" class="green">Save</button></div>
-<div class="saved-row"><select id="savedProjects"><option value="">— Saved fretboards —</option></select><button id="loadProject" class="secondary">Load</button></div>
+<div class="saved-row"><input aria-label="Name this fretboard" id="projectName" type="text" placeholder="Name this fretboard"><button id="saveProject" class="green">Save</button></div>
+<div class="saved-row"><select aria-label="Saved fretboards" id="savedProjects"><option value="">— Saved fretboards —</option></select><button id="loadProject" class="secondary">Load</button></div>
 <div class="saved-actions"><button id="renameProject" class="light">Rename</button><button id="duplicateProject" class="light">Duplicate</button><button id="deleteProject" class="danger">Delete</button></div>
-<div id="saveMessage"></div>
+<div id="saveMessage" role="status"></div>
 </div>
 <h2 class="section-title">Fretboard Dimensions</h2>
 <div class="field"><label for="units">Units</label><select id="units"><option value="in">Inches</option><option value="mm">Millimeters</option></select></div>
@@ -88,11 +114,11 @@ Print in <strong>Portrait</strong> orientation at <strong>100% / Actual Size</st
 <div class="field"><label for="exportName">Export filename</label><input id="exportName" type="text" placeholder="Uses saved fretboard name"></div>
 <div class="buttons"><button id="downloadSlots" class="secondary">Fret Slots SVG</button><button id="downloadOutline" class="secondary">Outline SVG</button></div>
 <div class="buttons one"><button id="downloadCombined" class="light">Combined SVG</button></div>
-<div id="message"></div>
+<div id="message" role="alert"></div>
 <div class="note"><strong>Optional 2D Easel workflow:</strong> use two separate Easel workpieces. Import the Fret Slots SVG (frets, nut line, and centerline) on the detail workpiece. Import the Outline SVG (closed perimeter only) on the outline workpiece.</div>
 <div class="note"><strong>Export:</strong> enter a filename above. On supported desktop browsers, export opens a Save As dialog where you can choose the folder and filename. On iPhone/Safari, the browser uses the normal iOS download/save workflow.<br><br><strong>Saved fretboards:</strong> named designs are stored in this browser on this device. They persist when you return to the site, but do not automatically sync to another device.</div>
 </section>
-<section class="panel"><div class="summary"><div><small>12th fret</small><strong id="s12">—</strong></div><div><small>14th fret</small><strong id="s14">—</strong></div><div><small>Board length</small><strong id="sLength">—</strong></div><div><small>End width</small><strong id="sEndWidth">—</strong></div></div><div id="previewWrap"><svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg></div></section>
+<section class="panel"><div class="summary" role="status" aria-atomic="true" id="measurements"><div><small>12th fret</small><strong id="s12">—</strong></div><div><small>14th fret</small><strong id="s14">—</strong></div><div><small>Board length</small><strong id="sLength">—</strong></div><div><small>End width</small><strong id="sEndWidth">—</strong></div></div><div id="previewWrap" tabindex="0" role="region" aria-label="Scrollable fretboard drawing"><svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg></div></section>
 </main>
 <div id="printArea" aria-hidden="true"></div>
 <footer>Usonian Guitar Co. • Fretboard Generator • Version 4.6.0 • Last Updated 2026-12-23</footer>
@@ -207,7 +233,12 @@ function parameters(){
 function geometry(p){const f14=fretPos(p.scale,14),last=fretPos(p.scale,p.frets),length=last+p.extension,endWidth=widthAt(length,p.nut,p.width14,f14),topExtra=p.nutline?p.nutThickness:0,margin=Math.max(12,endWidth*.3),vw=endWidth+margin*2,vh=length+topExtra+margin*2,cx=vw/2,yNut=margin+topExtra,yEnd=yNut+length,nl=cx-p.nut/2,nr=cx+p.nut/2,el=cx-endWidth/2,er=cx+endWidth/2;const outlinePath=`M ${nl.toFixed(4)} ${yNut.toFixed(4)} L ${nr.toFixed(4)} ${yNut.toFixed(4)} L ${er.toFixed(4)} ${yEnd.toFixed(4)} L ${el.toFixed(4)} ${yEnd.toFixed(4)} Z`;let fretLines="";for(let n=1;n<=p.frets;n++){const pos=fretPos(p.scale,n),y=yNut+pos,w=widthAt(pos,p.nut,p.width14,f14)+p.overrun*2;fretLines+=`<line id="FRET_${n}" x1="${(cx-w/2).toFixed(4)}" y1="${y.toFixed(4)}" x2="${(cx+w/2).toFixed(4)}" y2="${y.toFixed(4)}"/>\n`}const nutLine=p.nutline?`<line id="NUT_LINE" x1="${nl.toFixed(4)}" y1="${(yNut-p.nutThickness).toFixed(4)}" x2="${nr.toFixed(4)}" y2="${(yNut-p.nutThickness).toFixed(4)}"/>`:"";const center=p.centerline?`<line id="CENTERLINE" x1="${cx.toFixed(4)}" y1="${(yNut-topExtra).toFixed(4)}" x2="${cx.toFixed(4)}" y2="${yEnd.toFixed(4)}"/>`:"";return{f14,length,endWidth,vw,vh,outlinePath,fretLines,nutLine,center}}
 function shell(g,body,title,desc){return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${g.vw.toFixed(4)}mm" height="${g.vh.toFixed(4)}mm" viewBox="0 0 ${g.vw.toFixed(4)} ${g.vh.toFixed(4)}"><title>${title}</title><desc>Usonian Fretboard Generator v${VERSION}. ${desc}</desc>${body}</svg>`}
 function buildFiles(p){const g=geometry(p),outlineBody=`<g id="FRETBOARD_OUTLINE" fill="none" stroke="#000" stroke-width="0.01"><path d="${g.outlinePath}"/></g>`,slotsBody=`<g id="FRET_LINES" fill="none" stroke="#000" stroke-width="0.01">${g.fretLines}${g.nutLine}${g.center}</g>`;files.outline=shell(g,outlineBody,"Usonian Fretboard Outline","One continuous closed fretboard perimeter and no other paths.");files.slots=shell(g,slotsBody,"Usonian Fret Slots","Fret lines, nut line when selected, and centerline when selected.");files.combined=shell(g,outlineBody+slotsBody,"Usonian Fretboard Combined","Combined outline and slots.");return g}
-function render(){const m=$("message");try{const p=parameters(),g=buildFiles(p),doc=new DOMParser().parseFromString(files.combined,"image/svg+xml"),node=document.importNode(doc.documentElement,true);node.removeAttribute("width");node.removeAttribute("height");node.setAttribute("preserveAspectRatio","xMidYMid meet");$("preview").replaceWith(node);node.id="preview";$("s12").textContent=shown(fretPos(p.scale,12));$("s14").textContent=shown(g.f14);$("sLength").textContent=shown(g.length);$("sEndWidth").textContent=shown(g.endWidth);m.className="ok";m.textContent="Fretboard generated."}catch(e){m.className="error";m.textContent=e.message}}
+function render(){const m=$("message");try{const p=parameters(),g=buildFiles(p),doc=new DOMParser().parseFromString(files.combined,"image/svg+xml"),node=document.importNode(doc.documentElement,true);node.removeAttribute("width");node.removeAttribute("height");node.setAttribute("preserveAspectRatio","xMidYMid meet");$("preview").replaceWith(node);node.id="preview";
+node.setAttribute("role","img");
+node.setAttribute("tabindex","-1");
+node.setAttribute("aria-label","Fretboard outline with fret slots from nut to end");
+node.setAttribute("aria-describedby","measurements");
+$("s12").textContent=shown(fretPos(p.scale,12));$("s14").textContent=shown(g.f14);$("sLength").textContent=shown(g.length);$("sEndWidth").textContent=shown(g.endWidth);m.className="ok";m.textContent="Fretboard generated."}catch(e){m.className="error";m.textContent=e.message}}
 function buildSTL(){
   const p=parameters(),g=geometry(p),ncp=ncParameters(),thickness=ncp.outlineDepth;
   const includeSlots=$("stlSlots").checked;
