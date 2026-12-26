@@ -1,0 +1,17 @@
+name: Archive fretboard CAM v4.8.0
+on:
+  push:
+    branches: ['maintenance/tag-fretboard-cam-df6d4ba4']
+    paths: ['.github/workflows/archive-fretboard-cam.yml']
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Create the fixed archive tag without replacing any existing ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST repos/wdklassen-collab/usonian-guitar-company/git/refs -f ref=refs/tags/archive/fretboard-cam-v4.8.0 -f sha=df6d4ba44a65b41ea3408809f4e44f33e006d40c
