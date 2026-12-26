@@ -8,7 +8,7 @@ function harness(overrides={}){
  const defaults={units:'mm',scale:'25.4 in',nutWidth:'1.75in',width14:'59mm',widthReference:'end',frets:20,extension:'.25in',overrun:'0mm',nutThickness:'4mm',pageOverlap:'0.25in',ncDepth:'2mm',outlineBit:'.25in',radiusBit:'6.35mm',ncCutter:'0.60mm',ncRadius:'381mm',outlineDepth:'6mm',paperSize:'letter',exportName:''};
  const values=Object.fromEntries(Object.entries({...defaults,...overrides}).map(([k,v])=>[k,{value:v}]));
  for(const key of ['nutline','centerline','stlSlots','printCenterline','printFretNumbers'])values[key]={checked:true};
- for(const key of ['message','s12','s14','sLength','sEndWidth'])values[key]={textContent:''};
+ for(const key of ['widthLabel','message','s12','s14','sLength','sEndWidth'])values[key]={textContent:''};
  values.preview={replaceWith(){}};
  const context=vm.createContext({TextEncoder,document:{getElementById:id=>values[id],importNode:()=>({removeAttribute(){},setAttribute(){}})},DOMParser:class {parseFromString(){return{documentElement:{}}}}});
  vm.runInContext(script.slice(script.indexOf('const VERSION'),script.indexOf('// Interface bindings'))+';globalThis.api={normalize,parseDimension,dimension,parameters,geometry,buildFiles,buildSTL,buildSlotsNC,buildRadiusNC,buildOutlineNC,ncParameters,switchUnits,state,apply,getFiles:()=>files};',context);
@@ -76,4 +76,18 @@ test('all visible dimensions normalize on commit, keeping physical size',()=>{
  }
  h.values.frets.value='20.5';
  assert.throws(()=>h.parameters(),/Number of frets/);
+});
+
+test('width label follows the reference for current and legacy designs',()=>{
+ const h=harness(), saved=h.state();
+ h.apply(saved);
+ assert.equal(h.values.widthLabel.textContent,'Width at End of Fretboard');
+ h.apply({...saved,widthReference:undefined});
+ assert.equal(h.values.widthLabel.textContent,'Width at 14th Fret');
+});
+test('new boards have zero overrun and saved inset values still load',()=>{
+ assert.match(html,/<input id="overrun"[^>]*value="0"/);
+ const h=harness();
+ h.apply({...h.state(),overrun:'-0.5mm'});
+ close(h.parameters().overrun,-0.5);
 });
