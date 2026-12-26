@@ -51,7 +51,7 @@ export default function ManualWorkspace() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    fetch("/manual/manifest.json").then(r => r.json()).then((data: Manifest) => setManifest(data));
+    fetch("/manual/manifest.json").then(r => r.json()).then(data => setManifest(data as Manifest));
   }, []);
 
   const activeFile = manifest?.files.find(file => file.id === activeId);
