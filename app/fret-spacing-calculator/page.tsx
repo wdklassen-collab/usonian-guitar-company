@@ -1,16 +1,19 @@
 'use client';
 
 import {useMemo,useState} from 'react';
+import {dimensionEntry} from '../dimensions';
 import styles from './page.module.css';
 
 import {convertScale,fretRows,type Unit} from './measurements';
 
 export default function FretSpacingCalculator(){
-  const [scale,setScale]=useState(25.4);
+  const [raw,setRaw]=useState('25.4 in');
   const [unit,setUnit]=useState<Unit>('in');
   const [frets,setFrets]=useState(24);
   const [precision,setPrecision]=useState(3);
 
+  const entry=dimensionEntry(raw,unit);
+  const scale=entry?convertScale(entry.value,entry.unit,unit):NaN;
   const invalidScale = !Number.isFinite(scale) || scale < 0.01;
   const invalidFrets = !Number.isInteger(frets) || frets < 1 || frets > 36;
   const invalid = invalidScale || invalidFrets;
@@ -22,12 +25,12 @@ export default function FretSpacingCalculator(){
 
   function changeUnit(next:Unit){
     if(next===unit)return;
-    setScale(convertScale(safeScale,unit,next));
+    if(entry)setRaw(entry.label);
     setUnit(next);
   }
 
-  function reset(){setScale(25.4);setUnit('in');setFrets(24);setPrecision(3);}
-  function applyPreset(value:number,presetUnit:Unit){setScale(value);setUnit(presetUnit);}
+  function reset(){setRaw('25.4 in');setUnit('in');setFrets(24);setPrecision(3);}
+  function applyPreset(value:number,presetUnit:Unit){setRaw(value+' '+presetUnit);setUnit(presetUnit);}
   function downloadCsv(){
     let csv=`Fret,From nut (${suffix}),From previous (${suffix})\n`;
     rows.forEach(r=>{csv+=`${r.fret},${r.fromNut.toFixed(precision)},${r.fromPrevious.toFixed(precision)}\n`;});
@@ -44,21 +47,23 @@ export default function FretSpacingCalculator(){
 
   return <div className={styles.page}>
     <a className="skip" href="#inputs">Skip to calculator</a>
-    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>v1.0.1 · Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
+    <header className={styles.header}><h1>Fret Spacing Calculator</h1><p>v1.1.0-preview · Equal-temperament fret positions for guitar, bass, ukulele, mandolin, and other fretted instruments.</p></header>
     <main id="inputs" tabIndex={-1} className={styles.main}>
       <aside className={styles.aside}>
         <div className={styles.card}>
           <h2>Scale</h2>
           <div className={styles.grid}>
-            <label className={styles.label}>Scale length<input className={styles.input} type="number" min="0.01" step="any" aria-invalid={invalidScale} aria-describedby="errors" value={scale} onChange={e=>setScale(Number(e.target.value))}/></label>
+            <label className={styles.label}>Scale length<input className={styles.input} type="text" enterKeyHint="next" aria-invalid={invalidScale} aria-describedby="errors" value={raw} onChange={e=>setRaw(e.target.value)}
+             onFocus={e=>e.currentTarget.select()} onBlur={()=>{if(entry)setRaw(entry.label)}}
+             onKeyDown={e=>{if(e.key==='Enter')document.getElementById('fret-count')?.focus()}}/></label>
             <label className={styles.label}>Units<select className={styles.select} value={unit} onChange={e=>changeUnit(e.target.value as Unit)}><option value="in">Inches</option><option value="mm">Millimeters</option></select></label>
-            <label className={styles.label}>Number of frets<input className={styles.input} type="number" min="1" max="36" step="1" aria-invalid={invalidFrets} aria-describedby="errors" value={frets} onChange={e=>setFrets(Number(e.target.value))}/></label>
+            <label className={styles.label}>Number of frets<input id="fret-count" className={styles.input} type="number" min="1" max="36" step="1" aria-invalid={invalidFrets} aria-describedby="errors" value={frets} onChange={e=>setFrets(Number(e.target.value))}/></label>
             <label className={styles.label}>Decimals<select className={styles.select} value={precision} onChange={e=>setPrecision(Number(e.target.value))}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option></select></label>
           </div>
           <p role="alert" id="errors">{invalidScale && "Enter a scale length of at least 0.01. "}{invalidFrets && "Enter a whole number of frets from 1 through 36."}</p>
           <div className={styles.buttons}><button className={styles.button} type="button" onClick={reset}>Reset</button><button className={`${styles.button} ${styles.primary}`} type="button" disabled={invalid} onClick={()=>window.print()}>Print Table</button></div>
           <div className={styles.buttons}><button className={`${styles.button} ${styles.wide}`} type="button" disabled={invalid} onClick={downloadCsv}>Download CSV</button></div>
-          <p className={styles.note}>Distances are measured from the nut to the fret centerline. “From previous” is the distance from the preceding fret centerline.</p>
+          <p className={styles.note}>Use in or mm to keep the scale in a different unit from the table. Distances are measured from the nut to the fret centerline. “From previous” is the distance from the preceding fret centerline.</p>
           <div className={styles.formula}>dₙ = scale × (1 − 2<sup>−n/12</sup>)</div>
         </div>
         <div className={styles.card}>

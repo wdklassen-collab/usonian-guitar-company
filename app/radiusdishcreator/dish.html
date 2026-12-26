@@ -38,18 +38,18 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
 <a class="skip" href="/accessibility/">Accessibility and help</a><div class="shell">
 <header><div><h1>Radius Dish Creator</h1><p class="subtitle">Generate a spherical radius dish STL or Easel-compatible G-code.</p></div><div class="version">v0.3.8</div></header>
 <div class="layout" role="main"><section class="panel controls">
-<div class="field"><label for="units">Project units</label><select id="units"><option value="in" selected>Inches</option><option value="mm">Millimeters</option></select></div>
-<div class="row"><div class="field"><label for="length">Dish length</label><input id="length" type="number" value="24" step="0.01"></div><div class="field"><label for="width">Dish width</label><input id="width" type="number" value="24" step="0.01"></div></div>
-<div class="field"><label for="radius">Radius</label><div class="unit-wrap"><input id="radius" type="number" value="15" step="0.01"><select aria-label="Radius units" id="radiusUnit"><option value="ft" selected>feet</option><option value="in">inches</option><option value="mm">mm</option></select></div></div>
-<div class="field"><label for="thickness">Material thickness</label><input id="thickness" type="number" value="0.75" step="0.01"></div>
+<p class="help">Add in, mm or ft to dimensions. Project units control unmarked entries, feed rates and output.</p><div class="field"><label for="units">Project units</label><select id="units"><option value="in" selected>Inches</option><option value="mm">Millimeters</option></select></div>
+<div class="row"><div class="field"><label for="length">Dish length</label><input id="length" type="text" enterkeyhint="next" value="24" step="0.01"></div><div class="field"><label for="width">Dish width</label><input id="width" type="text" enterkeyhint="next" value="24" step="0.01"></div></div>
+<div class="field"><label for="radius">Radius</label><div class="unit-wrap"><input id="radius" type="text" enterkeyhint="next" value="15" step="0.01"><select aria-label="Radius units" id="radiusUnit"><option value="ft" selected>feet</option><option value="in">inches</option><option value="mm">mm</option></select></div></div>
+<div class="field"><label for="thickness">Material thickness</label><input id="thickness" type="text" enterkeyhint="next" value="0.75" step="0.01"></div>
 <div class="stats" role="status" aria-atomic="true" id="measurements"><div class="stat"><span>Center dish depth</span><strong id="depthStat">—</strong></div><div class="stat"><span>Minimum center thickness</span><strong id="centerThicknessStat">—</strong></div><div class="stat"><span>Roughing depth levels</span><strong id="passStat">—</strong></div><div class="stat"><span>Estimated carve time</span><strong id="timeStat">—</strong></div><div class="stat"><span>G-code work zero</span><strong id="originStat">Lower-left of stock</strong></div><div class="stat"><span>Easel stock sizing</span><strong id="easelStat">Exact dish size</strong></div></div>
 <div class="section-title">G-code Toolpath</div>
 <div class="notice">Choose the G-code work zero below. <strong>Lower-left</strong> is recommended for Easel and keeps the whole job in positive X/Y coordinates. <strong>Center of dish</strong> creates a true center-origin file for GRBL senders such as Candle or UGS; Easel can import it, but its preview will extend into negative X/Y. Z0 is always the top surface. All spirals run <strong>outside toward center</strong>.</div><div class="field"><label for="origin">Origin / Work Zero</label><select id="origin"><option value="lowerleft" selected>Lower-left of stock (Easel)</option><option value="center">Center of dish (GRBL / advanced)</option></select></div>
 <div class="field"><label for="carveMode">Carve mode</label><select id="carveMode"><option value="single">Single pass</option><option value="rough" selected>Rough + finish</option></select></div>
-<div class="row"><div class="field"><label for="toolDiameter">Ball-nose diameter</label><input id="toolDiameter" type="number" value="0.25" step="0.001"></div><div class="field"><label for="spindle">Spindle RPM</label><input id="spindle" type="number" value="12000" step="100"></div></div>
-<div id="singleBox" class="mode-box hidden"><div class="row"><div class="field"><label for="singleStepover">Stepover</label><input id="singleStepover" type="number" value="0.0625" step="0.001"></div><div class="field"><label for="singleFeed">Feed rate <span id="singleFeedUnit">(in/min)</span></label><input id="singleFeed" type="number" value="80" step="1"></div></div></div>
-<div id="roughBox" class="mode-box"><div class="row"><div class="field"><label for="roughStepover">Roughing stepover</label><input id="roughStepover" type="number" value="0.1875" step="0.001"></div><div class="field"><label for="maxDepth">Max depth / pass</label><input id="maxDepth" type="number" value="0.125" step="0.001"></div></div><div class="row"><div class="field"><label for="roughFeed">Roughing feed <span id="roughFeedUnit">(in/min)</span></label><input id="roughFeed" type="number" value="120" step="1"></div><div class="field"><label for="finishStepover">Finish stepover</label><input id="finishStepover" type="number" value="0.0625" step="0.001"></div></div><div class="field"><label for="finishFeed">Finish feed <span id="finishFeedUnit">(in/min)</span></label><input id="finishFeed" type="number" value="80" step="1"></div></div>
-<div class="row"><div class="field"><label for="plungeRate">Plunge rate <span id="plungeUnit">(in/min)</span></label><input id="plungeRate" type="number" value="20" step="1"></div><div class="field"><label for="safeZ">Safe Z</label><input id="safeZ" type="number" value="0.125" step="0.001"></div></div>
+<div class="row"><div class="field"><label for="toolDiameter">Ball-nose diameter</label><input id="toolDiameter" type="text" enterkeyhint="next" value="0.25" step="0.001"></div><div class="field"><label for="spindle">Spindle RPM</label><input id="spindle" type="number" value="12000" step="100"></div></div>
+<div id="singleBox" class="mode-box hidden"><div class="row"><div class="field"><label for="singleStepover">Stepover</label><input id="singleStepover" type="text" enterkeyhint="next" value="0.0625" step="0.001"></div><div class="field"><label for="singleFeed">Feed rate <span id="singleFeedUnit">(in/min)</span></label><input id="singleFeed" type="number" value="80" step="1"></div></div></div>
+<div id="roughBox" class="mode-box"><div class="row"><div class="field"><label for="roughStepover">Roughing stepover</label><input id="roughStepover" type="text" enterkeyhint="next" value="0.1875" step="0.001"></div><div class="field"><label for="maxDepth">Max depth / pass</label><input id="maxDepth" type="text" enterkeyhint="next" value="0.125" step="0.001"></div></div><div class="row"><div class="field"><label for="roughFeed">Roughing feed <span id="roughFeedUnit">(in/min)</span></label><input id="roughFeed" type="number" value="120" step="1"></div><div class="field"><label for="finishStepover">Finish stepover</label><input id="finishStepover" type="text" enterkeyhint="next" value="0.0625" step="0.001"></div></div><div class="field"><label for="finishFeed">Finish feed <span id="finishFeedUnit">(in/min)</span></label><input id="finishFeed" type="number" value="80" step="1"></div></div>
+<div class="row"><div class="field"><label for="plungeRate">Plunge rate <span id="plungeUnit">(in/min)</span></label><input id="plungeRate" type="number" value="20" step="1"></div><div class="field"><label for="safeZ">Safe Z</label><input id="safeZ" type="text" enterkeyhint="next" value="0.125" step="0.001"></div></div>
 <div class="buttons"><button class="primary" id="stlBtn">Save STL</button><button class="primary" id="gcodeBtn">Save G-code (.nc)</button><button class="secondary full" id="resetViewBtn">Fit View</button></div><div id="message" role="status" class="message"></div>
 <div class="help">For a deep bowl, Rough + Finish creates as many depth levels as needed. Level 1 clears from the outside inward; each later level starts where the previous depth ends and clears only the deeper center region. One fine finishing spiral then establishes the final spherical surface.</div>
 </section>
@@ -59,7 +59,14 @@ const $=id=>document.getElementById(id),MM_PER_IN=25.4,MM_PER_FT=304.8;
 const I={units:$('units'),length:$('length'),width:$('width'),radius:$('radius'),radiusUnit:$('radiusUnit'),thickness:$('thickness'),origin:$('origin'),carveMode:$('carveMode'),toolDiameter:$('toolDiameter'),singleStepover:$('singleStepover'),singleFeed:$('singleFeed'),roughStepover:$('roughStepover'),maxDepth:$('maxDepth'),roughFeed:$('roughFeed'),finishStepover:$('finishStepover'),finishFeed:$('finishFeed'),plungeRate:$('plungeRate'),safeZ:$('safeZ'),spindle:$('spindle')};
 let THREE,OrbitControls,scene,camera,renderer,controls,dishObject,previewReady=false;
 function toMM(v,u){if(u==='in')return v*MM_PER_IN;if(u==='ft')return v*MM_PER_FT;return v}function fromMM(v,u){return u==='in'?v/MM_PER_IN:v}function sag(R,r){return R-Math.sqrt(Math.max(0,R*R-r*r))}function fmt(n,d=5){return Number(n).toFixed(d).replace(/\.?0+$/,'')||'0'}
-function p(){const u=I.units.value;return{unit:u,length:toMM(+I.length.value,u),width:toMM(+I.width.value,u),radius:toMM(+I.radius.value,I.radiusUnit.value),thickness:toMM(+I.thickness.value,u),tool:toMM(+I.toolDiameter.value,u),singleStep:toMM(+I.singleStepover.value,u),singleFeed:+I.singleFeed.value,roughStep:toMM(+I.roughStepover.value,u),maxDepth:toMM(+I.maxDepth.value,u),roughFeed:+I.roughFeed.value,finishStep:toMM(+I.finishStepover.value,u),finishFeed:+I.finishFeed.value,plunge:+I.plungeRate.value,safe:toMM(+I.safeZ.value,u),spindle:+I.spindle.value}}
+function dimensionEntry(el,unit){
+ const m=el.value.trim().match(/^([+]?(?:\d+(?:\.\d*)?|\.\d+))\s*(mm|in|ft)?$/i);
+ if(!m)return null;
+ const suffix=m[2]?.toLowerCase()||unit;
+ return {mm:toMM(Number(m[1]),suffix),label:m[1]+' '+suffix,unit:suffix};
+}
+function readDimension(el,unit){return dimensionEntry(el,unit)?.mm??NaN}
+function p(){const u=I.units.value;return{unit:u,length:readDimension(I.length,u),width:readDimension(I.width,u),radius:readDimension(I.radius,I.radiusUnit.value),thickness:readDimension(I.thickness,u),tool:readDimension(I.toolDiameter,u),singleStep:readDimension(I.singleStepover,u),singleFeed:+I.singleFeed.value,roughStep:readDimension(I.roughStepover,u),maxDepth:readDimension(I.maxDepth,u),roughFeed:+I.roughFeed.value,finishStep:readDimension(I.finishStepover,u),finishFeed:+I.finishFeed.value,plunge:+I.plungeRate.value,safe:readDimension(I.safeZ,u),spindle:+I.spindle.value}}
 function finalDepth(q){return sag(q.radius,Math.max(q.width,q.length)/2)}
 function valid(q){if(![q.length,q.width,q.radius,q.thickness,q.tool,q.plunge,q.safe,q.spindle].every(v=>Number.isFinite(v)&&v>0))return'Enter positive values for all settings.';const r=Math.max(q.length,q.width)/2;if(q.radius<=r)return'Radius must be larger than half the dish size.';if(finalDepth(q)>=q.thickness)return'Dish depth is greater than material thickness.';const vals=I.carveMode.value==='single'?[q.singleStep,q.singleFeed]:[q.roughStep,q.maxDepth,q.roughFeed,q.finishStep,q.finishFeed];if(!vals.every(v=>Number.isFinite(v)&&v>0))return'Enter positive stepover, depth, and feed values.';if(q.singleStep>q.tool&&I.carveMode.value==='single')return'Stepover should not exceed tool diameter.';if(I.carveMode.value==='rough'&&(q.roughStep>q.tool||q.finishStep>q.tool))return'Stepover should not exceed tool diameter.';return''}
 function cutterZ(q,x,y){const r=Math.hypot(x,y),maxR=Math.max(q.width,q.length)/2,depth=finalDepth(q),rb=q.tool/2,R=q.radius-rb,c=q.radius-depth;if(r>=R)return null;return c-Math.sqrt(R*R-r*r)-rb}
@@ -98,5 +105,36 @@ function dispose(o){if(!o)return;o.traverse(x=>{x.geometry?.dispose();x.material
 function contours(g,q){const a=q.width/2,b=q.length/2,maxR=Math.max(a,b),ms=sag(q.radius,maxR);for(const rho of[.18,.34,.5,.66,.82,.98]){const pts=[];for(let i=0;i<128;i++){const an=i/128*Math.PI*2,x=a*rho*Math.cos(an),y=b*rho*Math.sin(an),z=q.thickness-ms+sag(q.radius,Math.hypot(x,y))+.12;pts.push(new THREE.Vector3(x,y,z))}g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x4b2e15})))} }
 function setView(name){const q=update();if(!q||!previewReady)return;const m=Math.max(q.length,q.width),target=new THREE.Vector3(0,0,q.thickness*.3),d=m*1.7;camera.up.set(0,0,1);if(name==='top'){camera.up.set(0,1,0);camera.position.set(0,0,target.z+d)}else if(name==='bottom'){camera.up.set(0,1,0);camera.position.set(0,0,target.z-d)}else if(name==='front'){camera.position.set(0,-d,target.z)}else if(name==='right'){camera.position.set(d,0,target.z)}else if(name==='left'){camera.position.set(-d,0,target.z)}controls.target.copy(target);camera.lookAt(target);controls.update()}
 function draw3d(reset=false){const q=update();if(!q||!previewReady)return;const{v,ix}=mesh(q),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();dispose(dishObject);dishObject=new THREE.Group();dishObject.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xb9966b,roughness:.72,side:THREE.DoubleSide})));contours(dishObject,q);scene.add(dishObject);if(reset){const m=Math.max(q.length,q.width);camera.up.set(0,0,1);camera.position.set(m*.72,-m*.95,m*.72);controls.target.set(0,0,q.thickness*.3);camera.lookAt(controls.target);controls.update()}}
+const dimensions=['length', 'width', 'radius', 'thickness', 'toolDiameter', 'singleStepover', 'roughStepover', 'maxDepth', 'finishStepover', 'safeZ'];
+for(const [index,id] of dimensions.entries()){
+ const field=I[id];
+ const commit=()=>{
+  const entry=dimensionEntry(field,id==='radius'?I.radiusUnit.value:I.units.value);
+  if(!entry)return;
+  field.value=entry.label;
+  if(id==='radius')I.radiusUnit.value=entry.unit;
+ };
+ commit();
+ field.addEventListener('focus',()=>field.select());
+ field.addEventListener('blur',commit);
+ field.addEventListener('keydown',e=>{
+   if(e.key==='Enter'&&!e.isComposing){
+     e.preventDefault();
+     const next=dimensions.slice(index+1).map(k=>I[k]).find(el=>el.offsetWidth>0);
+     if(next)next.focus();else field.blur();
+   }
+ });
+}
+I.radiusUnit.addEventListener('input',()=>{
+ const entry=dimensionEntry(I.radius,I.radiusUnit.value);
+ if(entry)I.radius.value=fmt(entry.mm/toMM(1,I.radiusUnit.value),10)+' '+I.radiusUnit.value;
+});
+let priorUnit=I.units.value;
+I.units.addEventListener('input',()=>{
+ for(const k of ['singleFeed','roughFeed','finishFeed','plungeRate']){
+   if(I[k].value)I[k].value=fmt(fromMM(toMM(+I[k].value,priorUnit),I.units.value),10);
+ }
+ priorUnit=I.units.value;
+});
 $('resetViewBtn').onclick=()=>draw3d(true);$('viewCube').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));for(const el of Object.values(I)){el.addEventListener('input',()=>{update();draw3d(false)});el.addEventListener('change',()=>{update();draw3d(false)})}update();init3d();
 </script></body></html>
