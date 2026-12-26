@@ -29,15 +29,15 @@ test('mixed inputs match physical metric board and all generator outputs',()=>{
  for(const fn of ['buildSlotsNC','buildRadiusNC','buildOutlineNC'])assert.equal(a[fn](),b[fn]());
  assert.deepEqual(Buffer.from(a.buildSTL()),Buffer.from(b.buildSTL()));
 });
-test('untagged fields convert with global units, explicit fields convert too',()=>{
+test('changing preview units preserves each entered unit and physical size',()=>{
  const h=harness({width14:'59',extension:'6.35',pageOverlap:'6.35'});
  const before=h.geometry(h.parameters());
  h.values.units.value='in';h.switchUnits();
- assert.equal(h.values.scale.value,'25.4');assert.equal(h.values.nutWidth.value,'1.75');
- close(Number(h.values.pageOverlap.value),.25);
+ assert.equal(h.values.scale.value,'25.4 in');assert.equal(h.values.nutWidth.value,'1.75in');
+ assert.equal(h.values.pageOverlap.value,'6.35 mm');
  close(h.geometry(h.parameters()).endWidth,before.endWidth);
  h.values.units.value='mm';h.switchUnits();
- close(Number(h.values.width14.value),59);
+ assert.equal(h.values.width14.value,'59 mm');
  close(h.geometry(h.parameters()).length,before.length);
 });
 test('old saved designs retain 14th fret semantics; physical dimensions and width reference survive save/load',()=>{
@@ -45,7 +45,7 @@ test('old saved designs retain 14th fret semantics; physical dimensions and widt
  h.apply({...saved,units:'in',scale:'25.4',nutWidth:'1.75',width14:'2.125',widthReference:undefined,extension:'.25',nutThickness:'.157'});
  assert.equal(h.values.widthReference.value,'fret14');close(h.parameters().width14,53.975);
  h.apply(saved);
- close(Number(h.values.scale.value),645.16);assert.equal(h.values.widthReference.value,'end');
+ assert.equal(h.values.scale.value,'25.4 in');assert.equal(h.values.widthReference.value,'end');
  close(h.geometry(h.parameters()).endWidth,59);
  h.values.units.value='in';h.switchUnits();close(h.geometry(h.parameters()).endWidth,59);
 });
@@ -68,11 +68,11 @@ test('all visible dimensions normalize on commit, keeping physical size',()=>{
  for(const id of ['scale','nutWidth','width14','extension','overrun','nutThickness','pageOverlap']){
   h.values[id].value='1.75 in';
   h.normalize(id);
-  assert.equal(h.values[id].value,'44.45');
+  assert.equal(h.values[id].value,'1.75 in');
  }
  h.values.units.value='in';h.switchUnits();
  for(const id of ['scale','nutWidth','width14','extension','overrun','nutThickness','pageOverlap']){
-  assert.equal(h.values[id].value,'1.75');
+  assert.equal(h.values[id].value,'1.75 in');
  }
  h.values.frets.value='20.5';
  assert.throws(()=>h.parameters(),/Number of frets/);
@@ -99,10 +99,28 @@ test('default 25.34 inch scale converts exactly and preserves a saved 25.4 inch 
  close(h.parameters().scale,643.636);
  h.values.units.value='mm';
  h.switchUnits();
- assert.equal(h.values.scale.value,'643.636');
+ assert.equal(h.values.scale.value,'25.34 in');
  h.apply({...initial,scale:'25.4'});
  close(h.parameters().scale,645.16);
  h.apply(initial);
- assert.equal(h.values.scale.value,'25.34');
+ assert.equal(h.values.scale.value,'25.34 in');
  close(h.parameters().scale/2,321.818);
+});
+
+test('mixed scale, nut and end units persist across preview changes and save/load',()=>{
+ const h=harness({units:'in',scale:'25.34',nutWidth:'45mm',width14:'59 mm',widthReference:'end'});
+ const ids=['scale','nutWidth','width14'];
+ ids.forEach(h.normalize);
+ const expected=['25.34 in','45 mm','59 mm'];
+ for(const unit of ['mm','in','mm']){
+  h.values.units.value=unit;
+  h.switchUnits();
+  h.apply(h.state());
+  assert.deepEqual(ids.map(id=>h.values[id].value),expected);
+  const p=h.parameters();
+  close(p.scale,643.636);close(p.nut,45);close(h.geometry(p).endWidth,59);
+ }
+ h.values.nutWidth.value='46';
+ h.normalize('nutWidth');
+ assert.equal(h.values.nutWidth.value,'46 mm');
 });

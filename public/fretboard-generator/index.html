@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Usonian Fretboard Generator v4.7.2</title>
+<title>Usonian Fretboard Generator v4.8.0</title>
 <style>
 :root{--walnut:#4B2E15;--copper:#C16E36;--tan:#E6D5B8;--charcoal:#2E2E2E;--paper:#fffdf8;--green:#2e6b3f}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--charcoal);background:#f4f1ea}header{background:var(--walnut);color:#fff;padding:18px 22px;border-bottom:5px solid var(--copper)}header h1{margin:0;font-size:1.45rem}header p{margin:6px 0 0}main{display:grid;grid-template-columns:minmax(320px,410px) 1fr;gap:18px;max-width:1450px;margin:auto;padding:18px}.panel{background:var(--paper);border:1px solid #d4cec2;border-radius:8px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}.section-title{margin:4px 0 12px;font-size:1rem;color:var(--walnut);border-bottom:1px solid #ddd;padding-bottom:7px}.field{display:grid;grid-template-columns:1fr 140px;align-items:center;gap:10px;margin-bottom:12px}label{font-weight:700;font-size:.93rem}input,select,button{font:inherit;border:1px solid #aaa;border-radius:5px;padding:8px 9px}button{border:none;color:#fff;background:var(--copper);cursor:pointer;font-weight:700;padding:10px 12px}button.secondary{background:var(--charcoal)}button.green{background:var(--green)}button.light{background:#777}button.danger{background:#9b1c1c}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.buttons.one{grid-template-columns:1fr}.check{display:flex;gap:8px;align-items:center;margin:9px 0}.check input{width:auto}#message,#saveMessage{min-height:22px;margin-top:9px;font-weight:700;font-size:.9rem}.ok{color:#27632a}.error{color:#9b1c1c}.note{margin-top:14px;padding:11px;background:var(--tan);border-radius:5px;font-size:.84rem;line-height:1.45}.saved-box{background:#f7f4ed;border:1px solid #ddd;border-radius:6px;padding:12px;margin-bottom:18px}.saved-row{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-bottom:8px}.saved-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.summary{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px;margin-bottom:12px}.summary div{background:#f7f4ed;border-left:4px solid var(--copper);padding:8px 10px}.summary small{display:block;color:#666}.summary strong{display:block;margin-top:3px}#previewWrap{min-height:720px;overflow:auto;border:1px solid #ccc;border-radius:6px;background:#fff}#preview{display:block;width:100%;min-width:500px;min-height:700px}footer{max-width:1450px;margin:0 auto 24px;padding:0 18px;text-align:center;color:#777;font-size:.86rem}@media(max-width:900px){main{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
@@ -87,13 +87,13 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
 <body>
 <a class="skip" href="#preview">Skip to preview</a>
 <nav aria-label="Help"><a class="skip" href="/accessibility/">Accessibility and help</a></nav>
-<header><h1>USONIAN GUITAR CO. — FRETBOARD GENERATOR</h1><p><strong>Version 4.7.2</strong> • Live preview • Tiled PDF • SVG</p></header>
+<header><h1>USONIAN GUITAR CO. — FRETBOARD GENERATOR</h1><p><strong>Version 4.8.0</strong> • Live preview • Tiled PDF • SVG</p></header>
 <main>
 <section class="panel">
 <h2 class="section-title">Fretboard Dimensions</h2>
 <div class="buttons one" style="margin-bottom:12px"><button id="reset" class="light">Reset to defaults</button></div>
 <div class="field"><label for="units">Units</label><select id="units"><option value="in">Inches</option><option value="mm">Millimeters</option></select></div>
-<p class="note" style="margin:0 0 12px">Enter a number in the selected units, or add <strong>in</strong> or <strong>mm</strong> (e.g. 25.34in, 59 mm). Enter or Tab converts the value and moves to the next field.</p>
+<p class="note" style="margin:0 0 12px">The selected unit applies to the preview and any number you enter without a unit. Type <strong>25.34 in</strong>, <strong>45mm</strong> or <strong>59 mm</strong> to keep different units in each field. Press Enter or Tab to move on.</p>
 <div class="field"><label for="scale">Scale length</label><input id="scale" type="text" inputmode="text" value="25.34"></div>
 <div class="field"><label for="nutWidth">Nut width</label><input id="nutWidth" type="text" inputmode="text" value="1.750"></div>
 <div class="field"><label id="widthLabel" for="width14">Width at 14th Fret</label><input id="width14" type="text" inputmode="text" value="2.125"></div>
@@ -155,10 +155,10 @@ Choose your printer or <strong>Save as PDF</strong>. Match your paper size and p
 <section class="panel drawing"><h2 class="section-title">Live preview</h2><div id="message" role="alert"></div><div class="summary" role="status" aria-atomic="true" id="measurements"><div><small>12th fret</small><strong id="s12">—</strong></div><div><small>14th fret</small><strong id="s14">—</strong></div><div><small>Board length</small><strong id="sLength">—</strong></div><div><small>End width</small><strong id="sEndWidth">—</strong></div></div><div id="previewWrap" tabindex="0" role="region" aria-label="Fretboard drawing, nut on the left"><svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg></div></section>
 </main>
 <div id="printArea" aria-hidden="true"></div>
-<footer>Usonian Guitar Co. • Fretboard Generator • Version 4.7.2 • Last Updated 2026-12-26</footer>
+<footer>Usonian Guitar Co. • Fretboard Generator • Version 4.8.0 • Last Updated 2026-12-26</footer>
 <script>
 (()=>{"use strict";
-const VERSION="4.7.2", STORAGE_KEY="usonian-fretboard-projects-v1", $=id=>document.getElementById(id);let files={slots:"",outline:"",combined:""};
+const VERSION="4.8.0", STORAGE_KEY="usonian-fretboard-projects-v1", $=id=>document.getElementById(id);let files={slots:"",outline:"",combined:""};
 const unitFactor=unit=>unit==="in"?25.4:1;
 const num=id=>Number($(id).value);
 const selectableDimensions=["scale","nutWidth","width14","extension","overrun","nutThickness","pageOverlap"];
@@ -168,29 +168,25 @@ function parseDimension(raw, defaultUnit){
   if(!match)return null;
   const value=Number(match[1]), explicit=match[2]?.toLowerCase();
   const mm=value*unitFactor(explicit||defaultUnit);
-  return Number.isFinite(mm)?{mm,explicit}:null;
+  return Number.isFinite(mm)?{mm,explicit,numberText:match[1]}:null;
 }
 function dimension(id, defaultUnit=$("units").value){
   const parsed=parseDimension($(id).value,defaultUnit);
   if(!parsed)throw Error("Enter a valid dimension for "+($(id).labels?.[0]?.textContent||id)+" (number, optionally followed by in or mm).");
   return parsed.mm;
 }
-function converted(mm,unit){
-  return String(Number((mm/unitFactor(unit)).toPrecision(12)));
-}
 function normalize(id){
-  const field=$(id), unit=$("units").value, parsed=parseDimension(field.value,unit);
-  if(parsed?.explicit)field.value=converted(parsed.mm,unit);
+  const field=$(id), unit=$("units").value;
+  const parsed=parseDimension(field.value,unit);
+  if(parsed)field.value=parsed.numberText+" "+(parsed.explicit||unit);
 }
 function switchUnits(){
-  const next=$("units").value;
-  if(next!==previousUnits){
-    for(const id of selectableDimensions){
-      const e=$(id),parsed=parseDimension(e.value,previousUnits);
-      if(parsed)e.value=converted(parsed.mm,next);
-    }
-    previousUnits=next;
+  // Preserve physical size even if the selector changes before the input blurs.
+  for(const id of selectableDimensions){
+    const field=$(id),parsed=parseDimension(field.value,previousUnits);
+    if(parsed&&!parsed.explicit)field.value=parsed.numberText+" "+previousUnits;
   }
+  previousUnits=$("units").value;
 }
 const fretPos=(s,n)=>s*(1-Math.pow(2,-n/12));
 function widthAt(pos,nut,w14,f14){return Math.abs(w14-nut)<1e-9?nut:nut+(w14-nut)*(pos/f14)}
@@ -580,6 +576,7 @@ function printTemplate(){
 }
 
 // Interface bindings
+selectableDimensions.forEach(normalize);
 const defaults=state();
 $("reset").onclick=()=>{
   apply(defaults);
@@ -591,6 +588,7 @@ const fields=[...document.querySelectorAll(".field input, .field select")].filte
 fields.forEach((field,index)=>{
   if(selectableDimensions.includes(field.id)){
     field.enterKeyHint="next";
+    field.addEventListener("focus",()=>field.select());
     field.addEventListener("blur",()=>{normalize(field.id);render()});
   }
   if(field.tagName==="INPUT" && fields[index+1]){
