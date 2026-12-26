@@ -71,10 +71,13 @@ pub fn fretboard(length: f64, nut: f64, end: f64, frets: &[Fret]) -> String {
             f.number,
             f.x,
             f.x,
-            -f.width / 2.0,
-            f.width / 2.0
+            -f.slot_width / 2.0,
+            f.slot_width / 2.0
         ));
     }
-    let w = nut.max(end);
+    let w = frets
+        .iter()
+        .map(|f| f.slot_width)
+        .fold(nut.max(end), f64::max);
     svg(-10.0, -w / 2.0 - 10.0, length + 20.0, w + 20.0, &body)
 }

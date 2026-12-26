@@ -47,3 +47,23 @@ test('same-origin proxy reaches Wasm and has explicit configuration/failure erro
   assert.equal((await proxy(tooLarge,'https://api.example',upstream)).status,413);
   assert.equal((await proxy(request('side-top',{parameters:{backRadius:0}}),'http://127.0.0.1:8787',upstream)).status,422);
 });
+
+test('full board handles extension, width reference and signed overrun', async()=>{
+  const base={scaleLength:643.636,nutWidth:45,endWidth:59,extension:6.35};
+  for(const widthReference of ['fret14','end'])for(const fretCount of [1,12,14,20,36])for(const overrun of [-.4,0,1]){
+    const r=await api(request('fretboard',{...base,widthReference,fretCount,overrun}));
+    const {data}=await r.json();
+    assert.equal(r.status,200);
+    const pos=n=>base.scaleLength*(1-2**(-n/12));
+    const length=pos(fretCount)+base.extension;
+    const width=x=>45+14*x/(widthReference==='end'?length:pos(14));
+    const check=(a,b)=>assert.ok(Math.abs(a-b)<1e-8);
+    check(data.fret12,pos(12));check(data.fret14,pos(14));check(data.length,length);check(data.endWidth,width(length));
+    assert.equal(data.frets.length,fretCount);
+    for(const f of data.frets){check(f.x,pos(f.number));check(f.width,width(f.x));check(f.slotWidth,f.width+2*overrun);}
+  }
+  for(const patch of [{extension:-1},{overrun:-23},{widthReference:'unknown'}]){
+    const r=await api(request('fretboard',{...base,fretCount:20,...patch}));
+    assert.equal((await r.json()).ok,false);
+  }
+});

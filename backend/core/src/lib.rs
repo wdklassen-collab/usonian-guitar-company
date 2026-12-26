@@ -34,6 +34,21 @@ pub struct FretboardRequest {
     pub fret_count: u32,
     pub nut_width: f64,
     pub end_width: f64,
+    #[serde(default)]
+    pub width_reference: WidthReference,
+    #[serde(default)]
+    pub extension: f64,
+    #[serde(default)]
+    pub overrun: f64,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WidthReference {
+    #[default]
+    FinalFret,
+    Fret14,
+    End,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -41,6 +56,7 @@ pub struct Fret {
     pub number: u32,
     pub x: f64,
     pub width: f64,
+    pub slot_width: f64,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,6 +64,9 @@ pub struct Fretboard {
     pub api_version: &'static str,
     pub units: &'static str,
     pub length: f64,
+    pub end_width: f64,
+    pub fret12: f64,
+    pub fret14: f64,
     pub frets: Vec<Fret>,
     pub svg: String,
 }
@@ -65,22 +84,44 @@ pub fn fretboard(p: FretboardRequest) -> Result<Fretboard> {
         ));
     }
     let position = |n: u32| p.scale_length * (1.0 - 2.0_f64.powf(-(n as f64) / 12.0));
-    let length = position(p.fret_count);
+    if !(0.0..=500.0).contains(&p.extension)
+        || !p.overrun.is_finite()
+        || p.overrun <= -p.nut_width / 2.0
+        || p.overrun > 100.0
+    {
+        return Err(invalid("Check the extension and slot overrun."));
+    }
+    let last = position(p.fret_count);
+    let length = last + p.extension;
+    let reference = match p.width_reference {
+        WidthReference::FinalFret => last,
+        WidthReference::Fret14 => position(14),
+        WidthReference::End => length,
+    };
+    let width = |x: f64| p.nut_width + (p.end_width - p.nut_width) * (x / reference);
+    let end_width = width(length);
+    if !(0.0..=500.0).contains(&end_width) || end_width + 2.0 * p.overrun <= 0.0 {
+        return Err(invalid("Check the taper and slot widths."));
+    }
     let frets = (1..=p.fret_count)
         .map(|n| {
             let x = position(n);
             Fret {
                 number: n,
                 x,
-                width: p.nut_width + (p.end_width - p.nut_width) * x / length,
+                width: width(x),
+                slot_width: width(x) + 2.0 * p.overrun,
             }
         })
         .collect::<Vec<_>>();
-    let svg = svg::fretboard(length, p.nut_width, p.end_width, &frets);
+    let svg = svg::fretboard(length, p.nut_width, end_width, &frets);
     Ok(Fretboard {
         api_version: API_VERSION,
         units: "mm",
         length,
+        end_width,
+        fret12: position(12),
+        fret14: position(14),
         frets,
         svg,
     })
@@ -121,6 +162,9 @@ mod tests {
             fret_count: 20,
             nut_width: 44.45,
             end_width: 58.0,
+            width_reference: WidthReference::FinalFret,
+            extension: 0.0,
+            overrun: 0.0,
         };
         let g = fretboard(p).unwrap();
         assert!((g.frets[11].x - 321.818).abs() < 1e-10);
