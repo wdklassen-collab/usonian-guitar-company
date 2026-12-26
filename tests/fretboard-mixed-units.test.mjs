@@ -11,7 +11,7 @@ function harness(overrides={}){
  for(const key of ['message','s12','s14','sLength','sEndWidth'])values[key]={textContent:''};
  values.preview={replaceWith(){}};
  const context=vm.createContext({TextEncoder,document:{getElementById:id=>values[id],importNode:()=>({removeAttribute(){},setAttribute(){}})},DOMParser:class {parseFromString(){return{documentElement:{}}}}});
- vm.runInContext(script.slice(script.indexOf('const VERSION'),script.indexOf('$("generate").onclick'))+';globalThis.api={parseDimension,dimension,parameters,geometry,buildFiles,buildSTL,buildSlotsNC,buildRadiusNC,buildOutlineNC,ncParameters,switchUnits,state,apply,getFiles:()=>files};',context);
+ vm.runInContext(script.slice(script.indexOf('const VERSION'),script.indexOf('// Interface bindings'))+';globalThis.api={normalize,parseDimension,dimension,parameters,geometry,buildFiles,buildSTL,buildSlotsNC,buildRadiusNC,buildOutlineNC,ncParameters,switchUnits,state,apply,getFiles:()=>files};',context);
  return{...context.api,values};
 }
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
@@ -29,23 +29,23 @@ test('mixed inputs match physical metric board and all generator outputs',()=>{
  for(const fn of ['buildSlotsNC','buildRadiusNC','buildOutlineNC'])assert.equal(a[fn](),b[fn]());
  assert.deepEqual(Buffer.from(a.buildSTL()),Buffer.from(b.buildSTL()));
 });
-test('untagged fields convert with global units, explicit fields stay unchanged',()=>{
+test('untagged fields convert with global units, explicit fields convert too',()=>{
  const h=harness({width14:'59',extension:'6.35',pageOverlap:'6.35'});
  const before=h.geometry(h.parameters());
  h.values.units.value='in';h.switchUnits();
- assert.equal(h.values.scale.value,'25.4 in');assert.equal(h.values.nutWidth.value,'1.75in');
+ assert.equal(h.values.scale.value,'25.4');assert.equal(h.values.nutWidth.value,'1.75');
  close(Number(h.values.pageOverlap.value),.25);
  close(h.geometry(h.parameters()).endWidth,before.endWidth);
  h.values.units.value='mm';h.switchUnits();
  close(Number(h.values.width14.value),59);
  close(h.geometry(h.parameters()).length,before.length);
 });
-test('old saved designs retain 14th fret semantics; suffixes and width reference survive save/load',()=>{
+test('old saved designs retain 14th fret semantics; physical dimensions and width reference survive save/load',()=>{
  const h=harness(), saved=h.state();
  h.apply({...saved,units:'in',scale:'25.4',nutWidth:'1.75',width14:'2.125',widthReference:undefined,extension:'.25',nutThickness:'.157'});
  assert.equal(h.values.widthReference.value,'fret14');close(h.parameters().width14,53.975);
  h.apply(saved);
- assert.equal(h.values.scale.value,'25.4 in');assert.equal(h.values.widthReference.value,'end');
+ close(Number(h.values.scale.value),645.16);assert.equal(h.values.widthReference.value,'end');
  close(h.geometry(h.parameters()).endWidth,59);
  h.values.units.value='in';h.switchUnits();close(h.geometry(h.parameters()).endWidth,59);
 });
@@ -61,4 +61,19 @@ test('route serves checkout HTML rather than fetching main',async()=>{
  const ctx=vm.createContext({sourceHTML:html,Response});
  vm.runInContext(route.replace(/^import .*;$/gm,'').replace('export async function GET','async function GET'),ctx);
  const result=await ctx.GET();assert.equal(result.status,200);assert.equal(await result.text(),html);
+});
+
+test('all visible dimensions normalize on commit, keeping physical size',()=>{
+ const h=harness();
+ for(const id of ['scale','nutWidth','width14','extension','overrun','nutThickness','pageOverlap']){
+  h.values[id].value='1.75 in';
+  h.normalize(id);
+  assert.equal(h.values[id].value,'44.45');
+ }
+ h.values.units.value='in';h.switchUnits();
+ for(const id of ['scale','nutWidth','width14','extension','overrun','nutThickness','pageOverlap']){
+  assert.equal(h.values[id].value,'1.75');
+ }
+ h.values.frets.value='20.5';
+ assert.throws(()=>h.parameters(),/Number of frets/);
 });
