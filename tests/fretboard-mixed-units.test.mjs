@@ -91,3 +91,18 @@ test('new boards have zero overrun and saved inset values still load',()=>{
  h.apply({...h.state(),overrun:'-0.5mm'});
  close(h.parameters().overrun,-0.5);
 });
+test('default 25.34 inch scale converts exactly and preserves a saved 25.4 inch design',()=>{
+ const scale=html.match(/<input id="scale"[^>]*value="([^"]+)"/)[1];
+ assert.equal(scale,'25.34');
+ const h=harness({units:'in',scale});
+ const initial=h.state();
+ close(h.parameters().scale,643.636);
+ h.values.units.value='mm';
+ h.switchUnits();
+ assert.equal(h.values.scale.value,'643.636');
+ h.apply({...initial,scale:'25.4'});
+ close(h.parameters().scale,645.16);
+ h.apply(initial);
+ assert.equal(h.values.scale.value,'25.34');
+ close(h.parameters().scale/2,321.818);
+});
