@@ -5,29 +5,26 @@ import test from 'node:test';
 const html=readFileSync('public/fretboard-generator/index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function harness(overrides={}){
- const defaults={units:'mm',scale:'25.4 in',nutWidth:'1.75in',width14:'59mm',widthReference:'end',frets:20,extension:'.25in',overrun:'0mm',nutThickness:'4mm',pageOverlap:'0.25in',ncDepth:'2mm',outlineBit:'.25in',radiusBit:'6.35mm',ncCutter:'0.60mm',ncRadius:'381mm',outlineDepth:'6mm',paperSize:'letter',exportName:''};
+ const defaults={units:'mm',scale:'25.4 in',nutWidth:'1.75in',width14:'59mm',widthReference:'end',frets:20,extension:'.25in',overrun:'0mm',nutThickness:'4mm',pageOverlap:'0.25in',paperSize:'letter',exportName:''};
  const values=Object.fromEntries(Object.entries({...defaults,...overrides}).map(([k,v])=>[k,{value:v}]));
- for(const key of ['nutline','centerline','stlSlots','printCenterline','printFretNumbers'])values[key]={checked:true};
+ for(const key of ['nutline','centerline','printCenterline','printFretNumbers'])values[key]={checked:true};
  for(const key of ['widthLabel','message','s12','s14','sLength','sEndWidth'])values[key]={textContent:''};
  values.preview={replaceWith(){}};
- const context=vm.createContext({TextEncoder,document:{getElementById:id=>values[id],importNode:()=>({removeAttribute(){},setAttribute(){}})},DOMParser:class {parseFromString(){return{documentElement:{}}}}});
- vm.runInContext(script.slice(script.indexOf('const VERSION'),script.indexOf('// Interface bindings'))+';globalThis.api={normalize,parseDimension,dimension,parameters,geometry,buildFiles,buildSTL,buildSlotsNC,buildRadiusNC,buildOutlineNC,ncParameters,switchUnits,state,apply,getFiles:()=>files};',context);
+ const context=vm.createContext({document:{getElementById:id=>values[id],importNode:()=>({removeAttribute(){},setAttribute(){}})},DOMParser:class {parseFromString(){return{documentElement:{}}}}});
+ vm.runInContext(script.slice(script.indexOf('const VERSION'),script.indexOf('// Interface bindings'))+';globalThis.api={normalize,parseDimension,dimension,parameters,geometry,buildFiles,switchUnits,state,apply,getFiles:()=>files};',context);
  return{...context.api,values};
 }
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 test('mixed inputs match physical metric board and all generator outputs',()=>{
- const a=harness(), b=harness({scale:645.16,nutWidth:44.45,width14:59,extension:6.35,overrun:0,nutThickness:4,pageOverlap:6.35,ncDepth:2,outlineBit:6.35,radiusBit:6.35,ncCutter:.6,ncRadius:15,outlineDepth:6});
+ const a=harness(), b=harness({scale:645.16,nutWidth:44.45,width14:59,extension:6.35,overrun:0,nutThickness:4,pageOverlap:6.35});
  for(const h of [a,b]){
   const p=h.parameters(),g=h.geometry(p);
   close(p.scale,645.16);close(p.nut,44.45);close(g.endWidth,59);
   close(g.length,645.16*(1-2**(-20/12))+6.35);
   close(h.dimension('pageOverlap'),6.35);
-  close(h.ncParameters().radiusMm,381);
   h.buildFiles(p);
  }
- assert.equal(a.getFiles().combined,b.getFiles().combined);
- for(const fn of ['buildSlotsNC','buildRadiusNC','buildOutlineNC'])assert.equal(a[fn](),b[fn]());
- assert.deepEqual(Buffer.from(a.buildSTL()),Buffer.from(b.buildSTL()));
+ for(const key of ['combined','slots','outline'])assert.equal(a.getFiles()[key],b.getFiles()[key]);
 });
 test('changing preview units preserves each entered unit and physical size',()=>{
  const h=harness({width14:'59',extension:'6.35',pageOverlap:'6.35'});
@@ -123,4 +120,14 @@ test('mixed scale, nut and end units persist across preview changes and save/loa
  h.values.nutWidth.value='46';
  h.normalize('nutWidth');
  assert.equal(h.values.nutWidth.value,'46 mm');
+});
+
+test('2D generator omits retired controls and accepts older saved settings',()=>{
+ assert.doesNotMatch(html,/STL|GRBL|ncParameters|ncDepth|ncRadius|ncCutter|radiusBit|outlineBit|outlineDepth|saveNC|build\w+NC/i);
+ const h=harness(),saved=h.state();
+ h.apply({...saved,ncDepth:'1.8',stlSlots:false,ncRadius:'12'});
+ const p=h.parameters();
+ close(p.nut,44.45);
+ close(h.geometry(p).endWidth,59);
+ assert.equal('ncDepth' in h.state(),false);
 });
