@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Usonian Fretboard Generator v4.9.0</title>
+<title>Usonian Fretboard Generator v5.0.0-preview</title>
 <style>
 :root{--walnut:#4B2E15;--copper:#C16E36;--tan:#E6D5B8;--charcoal:#2E2E2E;--paper:#fffdf8;--green:#2e6b3f}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--charcoal);background:#f4f1ea}header{background:var(--walnut);color:#fff;padding:18px 22px;border-bottom:5px solid var(--copper)}header h1{margin:0;font-size:1.45rem}header p{margin:6px 0 0}main{display:grid;grid-template-columns:minmax(320px,410px) 1fr;gap:18px;max-width:1450px;margin:auto;padding:18px}.panel{background:var(--paper);border:1px solid #d4cec2;border-radius:8px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}.section-title{margin:4px 0 12px;font-size:1rem;color:var(--walnut);border-bottom:1px solid #ddd;padding-bottom:7px}.field{display:grid;grid-template-columns:1fr 140px;align-items:center;gap:10px;margin-bottom:12px}label{font-weight:700;font-size:.93rem}input,select,button{font:inherit;border:1px solid #aaa;border-radius:5px;padding:8px 9px}button{border:none;color:#fff;background:var(--copper);cursor:pointer;font-weight:700;padding:10px 12px}button.secondary{background:var(--charcoal)}button.green{background:var(--green)}button.light{background:#777}button.danger{background:#9b1c1c}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.buttons.one{grid-template-columns:1fr}.check{display:flex;gap:8px;align-items:center;margin:9px 0}.check input{width:auto}#message,#saveMessage{min-height:22px;margin-top:9px;font-weight:700;font-size:.9rem}.ok{color:#27632a}.error{color:#9b1c1c}.note{margin-top:14px;padding:11px;background:var(--tan);border-radius:5px;font-size:.84rem;line-height:1.45}.saved-box{background:#f7f4ed;border:1px solid #ddd;border-radius:6px;padding:12px;margin-bottom:18px}.saved-row{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-bottom:8px}.saved-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.summary{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:8px;margin-bottom:12px}.summary div{background:#f7f4ed;border-left:4px solid var(--copper);padding:8px 10px}.summary small{display:block;color:#666}.summary strong{display:block;margin-top:3px}#previewWrap{min-height:720px;overflow:auto;border:1px solid #ccc;border-radius:6px;background:#fff}#preview{display:block;width:100%;min-width:500px;min-height:700px}footer{max-width:1450px;margin:0 auto 24px;padding:0 18px;text-align:center;color:#777;font-size:.86rem}@media(max-width:900px){main{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
@@ -87,11 +87,12 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
 <body>
 <a class="skip" href="#preview">Skip to preview</a>
 <nav aria-label="Help"><a class="skip" href="/accessibility/">Accessibility and help</a></nav>
-<header><h1>USONIAN GUITAR CO. — FRETBOARD GENERATOR</h1><p><strong>Version 4.9.0</strong> • Live preview • Tiled PDF • SVG</p></header>
+<header><h1>USONIAN GUITAR CO. — FRETBOARD GENERATOR</h1><p><strong>Version 5.0.0-preview</strong> • Live preview • Tiled PDF • SVG</p></header>
 <main>
 <section class="panel">
 <h2 class="section-title">Fretboard Dimensions</h2>
 <div class="buttons one" style="margin-bottom:12px"><button id="reset" class="light">Reset to defaults</button></div>
+<div class="field"><label for="engine">Calculation engine</label><select id="engine"><option value="browser">Browser</option><option value="rust">Rust preview</option></select></div>
 <div class="field"><label for="units">Units</label><select id="units"><option value="in">Inches</option><option value="mm">Millimeters</option></select></div>
 <p class="note" style="margin:0 0 12px">The selected unit applies to the preview and any number you enter without a unit. Type <strong>25.34 in</strong>, <strong>45mm</strong> or <strong>59 mm</strong> to keep different units in each field. Press Enter or Tab to move on.</p>
 <div class="field"><label for="scale">Scale length</label><input id="scale" type="text" inputmode="text" value="25.34"></div>
@@ -132,13 +133,13 @@ Choose your printer or <strong>Save as PDF</strong>. Match your paper size and p
 <div id="saveMessage" role="status"></div>
 </div>
 </section>
-<section class="panel drawing"><h2 class="section-title">Live preview</h2><div id="message" role="alert"></div><div class="summary" role="status" aria-atomic="true" id="measurements"><div><small>12th fret</small><strong id="s12">—</strong></div><div><small>14th fret</small><strong id="s14">—</strong></div><div><small>Board length</small><strong id="sLength">—</strong></div><div><small>End width</small><strong id="sEndWidth">—</strong></div></div><div id="previewWrap" tabindex="0" role="region" aria-label="Fretboard drawing, nut on the left"><svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg></div></section>
+<section class="panel drawing"><h2 class="section-title">Live preview</h2><div id="engineStatus" role="status"></div><div id="message" role="alert"></div><div class="summary" role="status" aria-atomic="true" id="measurements"><div><small>12th fret</small><strong id="s12">—</strong></div><div><small>14th fret</small><strong id="s14">—</strong></div><div><small>Board length</small><strong id="sLength">—</strong></div><div><small>End width</small><strong id="sEndWidth">—</strong></div></div><div id="previewWrap" tabindex="0" role="region" aria-label="Fretboard drawing, nut on the left"><svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg></div></section>
 </main>
 <div id="printArea" aria-hidden="true"></div>
-<footer>Usonian Guitar Co. • Fretboard Generator • Version 4.9.0 • Last Updated 2026-12-26</footer>
+<footer>Usonian Guitar Co. • Fretboard Generator • Version 5.0.0-preview • Last Updated 2026-12-26</footer>
 <script>
 (()=>{"use strict";
-const VERSION="4.9.0", STORAGE_KEY="usonian-fretboard-projects-v1", $=id=>document.getElementById(id);let files={slots:"",outline:"",combined:""};
+const VERSION="5.0.0-preview", STORAGE_KEY="usonian-fretboard-projects-v1", $=id=>document.getElementById(id);let files={slots:"",outline:"",combined:""};
 const unitFactor=unit=>unit==="in"?25.4:1;
 const num=id=>Number($(id).value);
 const selectableDimensions=["scale","nutWidth","width14","extension","overrun","nutThickness","pageOverlap"];
@@ -171,26 +172,104 @@ function switchUnits(){
 const fretPos=(s,n)=>s*(1-Math.pow(2,-n/12));
 function widthAt(pos,nut,w14,f14){return Math.abs(w14-nut)<1e-9?nut:nut+(w14-nut)*(pos/f14)}
 function shown(mm){const inch=$("units").value==="in",v=inch?mm/25.4:mm;return v.toFixed(inch?4:2)+" "+(inch?"in":"mm")}
+const useRust=()=>$("engine")?.value==="rust";
+let active=null, pendingKey="", completed=null, timer;
+function cancelCalculation(){
+  clearTimeout(timer);
+  active?.abort();
+  active=null;
+  pendingKey="";
+}
+function boardKey(p){
+  return JSON.stringify({scaleLength:p.scale,nutWidth:p.nut,endWidth:p.width14,
+    widthReference:$("widthReference").value,extension:p.extension,
+    overrun:p.overrun,fretCount:p.frets});
+}
+function schedule(key){
+  if(key===pendingKey)return;
+  cancelCalculation();
+  completed=null;
+  pendingKey=key;
+  const controller=new AbortController();
+  active=controller;
+  timer=setTimeout(async()=>{
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const res=await fetch("/api/v1/fretboard",{method:"POST",body:key,
+        headers:{"content-type":"application/json"},signal:controller.signal});
+      const result=await res.json();
+      if(active!==controller)return;
+      if(!res.ok||!result.ok)throw Error(result.error?.message||"Rust calculation failed.");
+      const data=result.data;
+      if(data?.apiVersion!=="v1"||data.units!=="mm"||
+        ![data.length,data.endWidth,data.fret12,data.fret14].every(v=>Number.isFinite(v)&&v>0)||
+        !Array.isArray(data.frets)||data.frets.length!==JSON.parse(key).fretCount||
+        !data.frets.every((f,i)=>f.number===i+1&&Number.isFinite(f.x)&&f.x>0&&
+          f.x<=data.length&&Number.isFinite(f.slotWidth)&&f.slotWidth>0))
+        throw Error("Unexpected Rust geometry.");
+      completed={key,data};
+      active=null;
+      pendingKey="";
+      render();
+    }catch(error){
+      if(active!==controller)return;
+      pendingKey="";
+      active=null;
+      $("engineStatus").textContent="Rust unavailable";
+      $("message").className="error";
+      $("message").textContent=(controller.signal.aborted?"Timed out.":error.message)+" Select Browser to calculate locally.";
+    }finally{clearTimeout(timeout)}
+  },180);
+}
+function outputParameters(){
+  const p=parameters();
+  if(useRust()){
+    if(completed?.key!==boardKey(p))throw Error("Wait for the current Rust calculation.");
+    p.remote=completed.data;
+  }
+  return p;
+}
 function parameters(){
   const p={units:$("units").value,scale:dimension("scale"),nut:dimension("nutWidth"),width14:dimension("width14"),frets:num("frets"),extension:dimension("extension"),overrun:dimension("overrun"),nutline:$("nutline").checked,nutThickness:dimension("nutThickness"),centerline:$("centerline").checked};
   if(p.scale<=0||p.nut<=0||p.width14<=0)throw Error("Scale length and widths must be greater than zero.");
   if(!Number.isInteger(p.frets)||p.frets<1||p.frets>36)throw Error("Number of frets must be 1–36.");
   if(p.extension<0||p.nutThickness<0)throw Error("Extension and nut thickness cannot be negative.");
   if(p.width14<p.nut)throw Error("Width cannot be less than the nut width.");
-  if($("widthReference")?.value==="end"){
+  if(!useRust()&&$("widthReference")?.value==="end"){
     const length=fretPos(p.scale,p.frets)+p.extension;
     p.width14=p.nut+(p.width14-p.nut)*fretPos(p.scale,14)/length;
   }
   if(p.overrun<=-p.nut/2)throw Error("Negative fret inset is too large for the fretboard width.");
   return p;
 }
-function geometry(p){const f14=fretPos(p.scale,14),last=fretPos(p.scale,p.frets),length=last+p.extension,endWidth=widthAt(length,p.nut,p.width14,f14),topExtra=p.nutline?p.nutThickness:0,margin=Math.max(12,endWidth*.3),vw=endWidth+margin*2,vh=length+topExtra+margin*2,cx=vw/2,yNut=margin+topExtra,yEnd=yNut+length,nl=cx-p.nut/2,nr=cx+p.nut/2,el=cx-endWidth/2,er=cx+endWidth/2;const outlinePath=`M ${nl.toFixed(4)} ${yNut.toFixed(4)} L ${nr.toFixed(4)} ${yNut.toFixed(4)} L ${er.toFixed(4)} ${yEnd.toFixed(4)} L ${el.toFixed(4)} ${yEnd.toFixed(4)} Z`;let fretLines="";for(let n=1;n<=p.frets;n++){const pos=fretPos(p.scale,n),y=yNut+pos,w=widthAt(pos,p.nut,p.width14,f14)+p.overrun*2;fretLines+=`<line id="FRET_${n}" x1="${(cx-w/2).toFixed(4)}" y1="${y.toFixed(4)}" x2="${(cx+w/2).toFixed(4)}" y2="${y.toFixed(4)}"/>\n`}const nutLine=p.nutline?`<line id="NUT_LINE" x1="${nl.toFixed(4)}" y1="${(yNut-p.nutThickness).toFixed(4)}" x2="${nr.toFixed(4)}" y2="${(yNut-p.nutThickness).toFixed(4)}"/>`:"";const center=p.centerline?`<line id="CENTERLINE" x1="${cx.toFixed(4)}" y1="${(yNut-topExtra).toFixed(4)}" x2="${cx.toFixed(4)}" y2="${yEnd.toFixed(4)}"/>`:"";return{f14,length,endWidth,vw,vh,outlinePath,fretLines,nutLine,center}}
+function geometry(p){
+  const f14=p.remote?.fret14??fretPos(p.scale,14),
+    length=p.remote?.length??(fretPos(p.scale,p.frets)+p.extension),
+    endWidth=p.remote?.endWidth??widthAt(length,p.nut,p.width14,f14),
+    topExtra=p.nutline?p.nutThickness:0,margin=Math.max(12,endWidth*.3,p.overrun+1),vw=endWidth+margin*2,vh=length+topExtra+margin*2,cx=vw/2,yNut=margin+topExtra,yEnd=yNut+length,nl=cx-p.nut/2,nr=cx+p.nut/2,el=cx-endWidth/2,er=cx+endWidth/2;const outlinePath=`M ${nl.toFixed(4)} ${yNut.toFixed(4)} L ${nr.toFixed(4)} ${yNut.toFixed(4)} L ${er.toFixed(4)} ${yEnd.toFixed(4)} L ${el.toFixed(4)} ${yEnd.toFixed(4)} Z`;let fretLines="";for(let n=1;n<=p.frets;n++){const pos=p.remote?.frets[n-1].x??fretPos(p.scale,n),y=yNut+pos,w=p.remote?.frets[n-1].slotWidth??(widthAt(pos,p.nut,p.width14,f14)+p.overrun*2);fretLines+=`<line id="FRET_${n}" x1="${(cx-w/2).toFixed(4)}" y1="${y.toFixed(4)}" x2="${(cx+w/2).toFixed(4)}" y2="${y.toFixed(4)}"/>\n`}const nutLine=p.nutline?`<line id="NUT_LINE" x1="${nl.toFixed(4)}" y1="${(yNut-p.nutThickness).toFixed(4)}" x2="${nr.toFixed(4)}" y2="${(yNut-p.nutThickness).toFixed(4)}"/>`:"";const center=p.centerline?`<line id="CENTERLINE" x1="${cx.toFixed(4)}" y1="${(yNut-topExtra).toFixed(4)}" x2="${cx.toFixed(4)}" y2="${yEnd.toFixed(4)}"/>`:"";return{f14,length,endWidth,vw,vh,outlinePath,fretLines,nutLine,center}}
 function shell(g,body,title,desc){return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${g.vw.toFixed(4)}mm" height="${g.vh.toFixed(4)}mm" viewBox="0 0 ${g.vw.toFixed(4)} ${g.vh.toFixed(4)}"><title>${title}</title><desc>Usonian Fretboard Generator v${VERSION}. ${desc}</desc>${body}</svg>`}
 function buildFiles(p){const g=geometry(p),outlineBody=`<g id="FRETBOARD_OUTLINE" fill="none" stroke="#000" stroke-width="0.01"><path d="${g.outlinePath}"/></g>`,slotsBody=`<g id="FRET_LINES" fill="none" stroke="#000" stroke-width="0.01">${g.fretLines}${g.nutLine}${g.center}</g>`;files.outline=shell(g,outlineBody,"Usonian Fretboard Outline","One continuous closed fretboard perimeter and no other paths.");files.slots=shell(g,slotsBody,"Usonian Fret Slots","Fret lines, nut line when selected, and centerline when selected.");files.combined=shell(g,outlineBody+slotsBody,"Usonian Fretboard Combined","Combined outline and slots.");return g}
 function render(){
   const widthLabel=$("widthReference").value==="end" ? "Width at End of Fretboard" : "Width at 14th Fret";
   if($("widthLabel").textContent!==widthLabel)$("widthLabel").textContent=widthLabel;
-  const m=$("message");try{const p=parameters(),g=buildFiles(p),doc=new DOMParser().parseFromString(files.combined,"image/svg+xml"),node=document.importNode(doc.documentElement,true);// Rotate only the screen copy. The exported paths remain nut-up at physical size.
+  const m=$("message");try{
+    const p=parameters();
+    if(useRust()){
+      const key=boardKey(p);
+      if(key!==completed?.key){
+        setValid(false);
+        m.textContent="";
+        $("engineStatus").textContent="Calculating in Rust…";
+        schedule(key);
+        return;
+      }
+      p.remote=completed.data;
+      $("engineStatus").textContent="Calculated by Rust";
+    }else if($("engineStatus")){
+      cancelCalculation();
+      $("engineStatus").textContent="Calculated in this browser";
+    }
+    const g=buildFiles(p),doc=new DOMParser().parseFromString(files.combined,"image/svg+xml"),node=document.importNode(doc.documentElement,true);// Rotate only the screen copy. The exported paths remain nut-up at physical size.
 if(node.querySelectorAll){
   node.setAttribute("viewBox","0 0 "+g.vh+" "+g.vw);
   for(const group of node.querySelectorAll("g"))
@@ -201,9 +280,10 @@ node.setAttribute("role","img");
 node.setAttribute("tabindex","-1");
 node.setAttribute("aria-label","Fretboard outline with fret slots from nut to end");
 node.setAttribute("aria-describedby","measurements");
-$("s12").textContent=shown(fretPos(p.scale,12));$("s14").textContent=shown(g.f14);$("sLength").textContent=shown(g.length);$("sEndWidth").textContent=shown(g.endWidth);m.className="ok";m.textContent="";
+$("s12").textContent=shown(p.remote?.fret12??fretPos(p.scale,12));$("s14").textContent=shown(g.f14);$("sLength").textContent=shown(g.length);$("sEndWidth").textContent=shown(g.endWidth);m.className="ok";m.textContent="";
 setValid(true);
 }catch(e){
+  if($("engineStatus")){cancelCalculation();$("engineStatus").textContent=""}
   setValid(false);
   m.className="error";m.textContent=e.message;
 }}
@@ -229,7 +309,7 @@ function exportBase(){
 }
 async function saveFile(key,suffix){
   let text;
-  try{buildFiles(parameters());text=files[key]}catch(e){$("message").className="error";$("message").textContent=e.message;return}
+  try{buildFiles(outputParameters());text=files[key]}catch(e){$("message").className="error";$("message").textContent=e.message;return}
   const filename=exportBase()+" - "+suffix+".svg";
   const blob=new Blob([text],{type:"image/svg+xml;charset=utf-8"});
 
@@ -286,7 +366,7 @@ function mmToCss(mm){return (mm/25.4)+"in"}
 
 function printTemplate(){
   let p;
-  try{p=parameters()}catch(e){
+  try{p=outputParameters()}catch(e){
     $("message").className="error";
     $("message").textContent=e.message;
     return;
@@ -308,9 +388,8 @@ function printTemplate(){
   // Reserve a protected footer band so the template never crosses the page label.
   const printableH=pageH-margin-footerBand;
   const boardW=Math.max(p.nut,g.endWidth);
-  const f14=fretPos(p.scale,14);
-  const last=fretPos(p.scale,p.frets);
-  const boardLen=last+p.extension;
+  const f14=g.f14;
+  const boardLen=g.length;
   const nutExtra=p.nutline?p.nutThickness:0;
   const totalLen=boardLen+nutExtra;
   if(overlapMm>=printableH || boardW+2*Math.max(0,p.overrun)>printableW || totalLen/(printableH-overlapMm)>500){
@@ -334,9 +413,9 @@ function printTemplate(){
   fullSvgParts.push(`<path d="M ${xNutL} ${yNut} L ${xNutR} ${yNut} L ${xEndR} ${yEnd} L ${xEndL} ${yEnd} Z" fill="none" stroke="black" stroke-width="0.25"/>`);
 
   for(let n=1;n<=p.frets;n++){
-    const pos=fretPos(p.scale,n);
+    const pos=p.remote?.frets[n-1].x??fretPos(p.scale,n);
     const y=yNut+pos;
-    const w=widthAt(pos,p.nut,p.width14,f14)+p.overrun*2;
+    const w=p.remote?.frets[n-1].slotWidth??(widthAt(pos,p.nut,p.width14,f14)+p.overrun*2);
     const x1=xCenter-w/2, x2=xCenter+w/2;
     fullSvgParts.push(`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="black" stroke-width="0.18"/>`);
     if($("printFretNumbers").checked){
@@ -400,6 +479,8 @@ function printTemplate(){
 }
 
 // Interface bindings
+if(new URLSearchParams(location.search).get("engine")==="rust")$("engine").value="rust";
+$("engine").addEventListener("change",()=>{cancelCalculation();completed=null;render()});
 selectableDimensions.forEach(normalize);
 const defaults=state();
 $("reset").onclick=()=>{
