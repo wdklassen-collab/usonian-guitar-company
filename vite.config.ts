@@ -57,7 +57,16 @@ export default defineConfig(async () => {
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
-        config: localBindingConfig,
+        config: {
+          ...localBindingConfig,
+          ...(process.env.USONIAN_TEST_SITE === "1" ? {
+            name: "usonian-guitar-test",
+            routes: [],
+            workers_dev: true,
+            vars: { USONIAN_TEST_SITE: "1" },
+          } : {}),
+
+        },
       }),
     ],
   };
