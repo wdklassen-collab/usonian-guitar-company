@@ -24,12 +24,14 @@ const nutGuides = [
 ];
 
 export default function Home() {
-  return <main>
+  return <>
+    <a className="skip" href="#content">Skip to content</a>
     <header className="site-header">
       <a className="brand brand-logo" href="#top" aria-label="Usonian Guitar Co. home"><img src="/usonian-wordmark.svg" alt="Usonian Guitar Co."/></a>
       <nav aria-label="Primary navigation"><a href="/products/">Products</a><a href="/products-services/">Products & Services</a><a href="#tools">Tools</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
       <a className="header-shop" href={etsyStore} target="_blank" rel="noreferrer">Shop Etsy</a>
     </header>
+    <main id="content" tabIndex={-1}>
 
     <section className="hero" id="top">
       <div className="hero-copy">
@@ -77,6 +79,7 @@ export default function Home() {
 
     <section className="contact" id="contact"><p className="eyebrow">Questions or ideas?</p><h2>Let’s talk guitars.</h2><p>Questions about a Usonian tool, a current order, or an idea for something the lutherie community needs?</p><a className="button primary" href="mailto:usonianguitar@outlook.com">usonianguitar@outlook.com</a></section>
 
-    <footer><a className="brand" href="#top"><img className="brand-mark-image" src="/usonian-shield-diamond.svg" alt="Usonian Guitar Co. shield logo"/><span>Usonian Guitar Co.</span></a><p>Independent lutherie tools from Colorado.</p><div><a href="/products/">Product Catalog</a><a href={etsyStore} target="_blank" rel="noreferrer">Etsy Store</a><a href="/products-services/">Products & Services</a><a href={toolsSite} target="_blank" rel="noreferrer">Web Tools</a></div><small>© {new Date().getFullYear()} Usonian Guitar Co., LLC</small></footer>
-  </main>;
+    </main>
+    <footer><a className="brand" href="#top"><img className="brand-mark-image" src="/usonian-shield-diamond.svg" alt="Usonian Guitar Co. shield logo"/><span>Usonian Guitar Co.</span></a><p>Independent lutherie tools from Colorado.</p><div><a href="/products/">Product Catalog</a><a href={etsyStore} target="_blank" rel="noreferrer">Etsy Store</a><a href="/products-services/">Products & Services</a><a href={toolsSite} target="_blank" rel="noreferrer">Web Tools</a><a href="/accessibility/">Accessibility</a></div><small>© {new Date().getFullYear()} Usonian Guitar Co., LLC</small></footer>
+  </>;
 }
