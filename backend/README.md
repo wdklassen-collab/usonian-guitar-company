@@ -21,12 +21,12 @@ SVG downloads and portrait side tiling remain in the existing UI.
   Debounces input, cancels superseded requests, ignores late responses, and
   blocks export/print until the current dimensions have a successful result.
   Backend errors remain visible; selecting Browser explicitly restores local mode.
-- `/rust-fretboard/`: deliberately small second tool proving reuse. Standard
-  12-tone equal temperament, straight taper, width at the final fret, SVG and
-  coordinate table. Outline ends at the final fret; no overhang, kerf, radius,
-  multiscale, STL or CNC code. The established full fretboard tool is unchanged.
+- `/fretboard-generator/?engine=rust` uses Rust for fret positions, taper,
+  extension and signed slot overrun. The browser draws the result and exports
+  three SVG variants and tiled print pages. The old prototype URL redirects here.
+- `/rust-headstock/` supports headstock design, tuners and slots with mixed-unit entries.
 
-Future neck, headstock and bridge modules belong beside `side` in `core`, with
+Future neck and bridge modules belong beside `side` in `core`, with
 explicit input structs and their own API paths. Add a shared primitive when two
 real tools need it; do not generalize untested CAD operations ahead of use.
 
@@ -79,7 +79,7 @@ In another terminal:
 RUST_API_URL=http://127.0.0.1:8787 npm run dev -- --host 127.0.0.1
 ```
 
-Open `/side-template/?engine=rust` and `/rust-fretboard/` on the website preview.
+Open `/side-template/?engine=rust` and `/fretboard-generator/?engine=rust` on the website preview.
 Vite may serve the raw root-level `side-template/index.html` instead of the
 application route during development. Use the built preview below for side/top UI
 verification; it exercises the bundled checkout scripts used in deployment:
@@ -128,10 +128,14 @@ Finite body length is >3 and ≤2000 mm; widths ≤2000 mm; positive end depths
 Stations must be strictly ordered inside the body. Sphere and depth feasibility
 are validated after those bounds.
 
-Example fretboard request:
+Fretboard dimensions are in mm. Optional `widthReference` specifies where
+`endWidth` is measured (`finalFret` by default, `fret14` or `end`). Both
+`extension` and per-side `overrun` default to zero.
+
+Example fretboard request
 
 ```json
-{"scaleLength":643.636,"fretCount":20,"nutWidth":44.45,"endWidth":58}
+{"scaleLength":643.636,"fretCount":20,"nutWidth":45,"endWidth":59,"widthReference":"end","extension":6.35,"overrun":0}
 ```
 
 Success: `{"ok":true,"data":{"apiVersion":"v1","units":"mm",...}}`.

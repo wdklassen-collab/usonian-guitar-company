@@ -61,7 +61,7 @@
   }
   function setInput(id,value){
     const el=document.getElementById(id); if(!el) return;
-    el.value=value.toFixed(1);
+    el.value=value.toFixed(1)+" mm";
     el.dispatchEvent(new Event('input',{bubbles:true}));
   }
   function applyOmDefaults(){
@@ -70,7 +70,7 @@
     if(window.usonianSidePresets) return;
     Object.entries(omDefaults).forEach(([id,value])=>{
       const el=document.getElementById(id);
-      if(el) el.value=String(value);
+      if(el) el.value=String(value)+" mm";
     });
     if(typeof window.render==='function') window.render();
     decorate();

@@ -68,8 +68,16 @@ test('Back Radius remains editable and changes side depth without changing the b
  assert.notEqual(c.sideViewSVG(p,original,true),c.sideViewSVG(c.readInputs(),changed,true));
  assert.equal(changed.samples[0].d,p.neckDepth);
  assert.equal(changed.samples.at(-1).d,p.tailDepth);
- assert.match(base,/<input id="backRadius" type="number" step="1">/);
- assert.ok(base.includes("addEventListener('input',render)"));
+ assert.match(base,/<input id="backRadius" type="text" enterkeyhint="next">/);
+ assert.ok(base.includes('field.addEventListener("input",()=>render())'));
+ e.set('entryUnits',{value:'in'});
+ vm.runInContext(base.slice(base.indexOf('function sideValue('),base.indexOf('function readInputs(')),c);
+ for(const [entry,mm] of [['10ft',3048],['120 in',3048],['120',3048],['3048 mm',3048]]){
+  e.get('backRadius').value=entry;
+  assert.equal(c.sideValue('backRadius').value,mm);
+ }
+ e.get('backRadius').value='10 inches?';
+ assert.ok(Number.isNaN(c.sideValue('backRadius').value));
 });
 
 test('Dreadnought plan contour matches 771 mm template and preserves OM on switching',async()=>{
@@ -141,6 +149,9 @@ test('the original input render handler reports cutting depths and developed len
  const {c,e}=setup(true);c.applyUsonianSidePreset('plan00');
  for(const id of ['statBody','statWidth','statRadius','statDepth','canvas'])e.set(id,{});
  c.currentView='side';
+ e.set('entryUnits',{value:'mm'});
+ vm.runInContext(base.slice(base.indexOf('const defaults ='),base.indexOf('function clamp(')).replace('let currentView = "top";',''),c);
+ c.applyUsonianSidePreset('plan00');
  vm.runInContext(base.slice(base.indexOf('function render(){'),base.indexOf('function download(')),c);
  const inputHandler=c.render;
  c.render=()=>{throw new Error('input handlers must work without a render wrapper');};
