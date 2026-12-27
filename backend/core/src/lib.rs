@@ -1,8 +1,10 @@
 //! Millimeter geometry independent of HTTP, JavaScript, and Cloudflare.
 mod headstock;
+mod neck;
 mod side;
 mod svg;
 pub use headstock::{headstock, HeadstockRequest};
+pub use neck::{neck, NeckRequest};
 use serde::{Deserialize, Serialize};
 pub use side::{side, Parameters, SideRequest};
 
@@ -70,6 +72,10 @@ pub struct Fretboard {
     pub frets: Vec<Fret>,
     pub svg: String,
 }
+fn fret_position(scale: f64, n: u32) -> f64 {
+    scale * (1.0 - 2.0_f64.powf(-(n as f64) / 12.0))
+}
+
 pub fn fretboard(p: FretboardRequest) -> Result<Fretboard> {
     if ![p.scale_length, p.nut_width, p.end_width]
         .iter()
@@ -83,7 +89,7 @@ pub fn fretboard(p: FretboardRequest) -> Result<Fretboard> {
             "Scale must be 100–1500 mm, frets 1–36, and widths 10–150 mm.",
         ));
     }
-    let position = |n: u32| p.scale_length * (1.0 - 2.0_f64.powf(-(n as f64) / 12.0));
+    let position = |n: u32| fret_position(p.scale_length, n);
     if !(0.0..=500.0).contains(&p.extension)
         || !p.overrun.is_finite()
         || p.overrun <= -p.nut_width / 2.0
@@ -132,6 +138,9 @@ pub fn generate(tool: &str, input: &str) -> String {
     let result = match tool {
         "side-top" => decode::<SideRequest>(input)
             .and_then(side)
+            .and_then(|v| serde_json::to_value(v).map_err(|_| invalid("Serialization failed"))),
+        "neck" => decode::<NeckRequest>(input)
+            .and_then(neck)
             .and_then(|v| serde_json::to_value(v).map_err(|_| invalid("Serialization failed"))),
         "headstock" => decode::<HeadstockRequest>(input)
             .and_then(headstock)
