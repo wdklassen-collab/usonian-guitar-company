@@ -28,6 +28,18 @@ try {
     assert.equal(response.status,status);assert.equal((await response.json()).ok,status===200);
   }
   const html=await (await ready('http://127.0.0.1:3000/side-template/')).text();assert.ok(html.includes('rust-client')||html.includes('Calculated by Rust'));
+  const neckResponse=await fetch('http://127.0.0.1:3000/api/v1/neck',{
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({scale:643.636,jointFret:14,frets:20,nut:6.35,overrun:6.35,board:6,
+      includeBoard:true,includeNut:true,includesBoard:true,t1:21.5,t10:23.5,
+      headLength:165.1,headAngle:15,headThickness:12.7,headplate:2,includeHeadplate:true,
+      transition:'straight',bodyDepth:77.343,heelFoot:25.4,heelCap:3.175,includeHeelCap:true,
+      autoRadius:false,radius:31.75})
+  });
+  assert.equal(neckResponse.status,200);
+  const neck=(await neckResponse.json()).data;
+  assert.equal(neck.joint.toFixed(2),'356.93');
+  assert.equal(neck.boardEnd.toFixed(2),'447.25');
   const board=await ready('http://127.0.0.1:3000/rust-fretboard/');
   assert.equal(new URL(board.url).searchParams.get('engine'),'rust');
   assert.ok((await board.text()).includes('Calculation engine'));
