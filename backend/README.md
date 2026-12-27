@@ -26,9 +26,20 @@ SVG downloads and portrait side tiling remain in the existing UI.
   three SVG variants and tiled print pages. The old prototype URL redirects here.
 - `/rust-headstock/` supports headstock design, tuners and slots with mixed-unit entries.
 
-Future neck and bridge modules belong beside `side` in `core`, with
+Future bridge modules belong beside `side` in `core`, with
 explicit input structs and their own API paths. Add a shared primitive when two
 real tools need it; do not generalize untested CAD operations ahead of use.
+
+## Neck side profile
+
+Open `/neck-template/?engine=rust` or select Rust preview. Browser mode is the default.
+POST `/api/v1/neck` with the normalized mm dimensions in `tests/neck.test.mjs`.
+Head angle is in degrees. Joint fret is 12 or 14. Optional smooth transition
+points are start, control and end x/y pairs relative to the nut, with y increasing
+toward the back. Straight transitions use the calculated points.
+Rust returns all fret stations, heel arc, headstock, veneer corners and bounds.
+The page builds the editable preview, SVGs and tiled print from these coordinates.
+After dragging an arch handle the page requests fresh geometry before enabling export.
 
 ## Geometry provenance
 

@@ -42,7 +42,7 @@ Ordinary frontend or documentation edits do not recompile the API.
 
 As of December 26, develop workshop features on feature/workshop-rust and shop features on feature/storefront, each based on main. Integrate both on feature/rust-backend to preserve the existing test URLs. Keep #9 in draft and review the separate branches for any future promotion.
 
-The side/top and full fretboard generators offer Browser and Rust engines. The headstock studio calls the Rust API. Neck, radius dish and fret spacing calculations remain browser-side. Enter explicit in or mm suffixes to keep mixed units visible. Rust geometry always uses millimeters.
+The side/top, neck and full fretboard generators offer Browser and Rust engines. The headstock studio calls the Rust API. Radius dish and fret spacing calculations remain browser-side. Enter explicit in or mm suffixes to keep mixed units visible. Rust geometry always uses millimeters.
 Production promotion requires separate user authorization. Never repoint the production hostname or change the original production Worker's main-branch setting as part of test development.
 
 ## Fret spacing calculator — December 23, 2026
