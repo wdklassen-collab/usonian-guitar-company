@@ -15,11 +15,14 @@ import printFix from '../../side-template/print-fix.js?raw';
 export async function GET() {
   // Preset-aware reset loads before legacy defaults. Geometry precedes print.
   const scripts = [curves, tuning, upper, presets, defaults, dxf, dread, plan00, developed, rustClient, printFix];
+  // Vite can serve the standalone HTML directly in development. Replace
+  // those script URLs with the same checkout's inline sources on Workers.
+  const scriptStart = sourceHTML.indexOf('<!-- Side template scripts -->');
   const closingBody = sourceHTML.lastIndexOf('</body>');
-  if (closingBody < 0 || scripts.some(script => !script.trim())) {
+  if (scriptStart < 0 || closingBody < scriptStart || scripts.some(script => !script.trim())) {
     return new Response('Side Template Generator is temporarily unavailable.', { status: 502 });
   }
-  const html = sourceHTML.slice(0, closingBody) +
+  const html = sourceHTML.slice(0, scriptStart) +
     scripts.map(script => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`).join('') +
     sourceHTML.slice(closingBody);
   return new Response(html, {
