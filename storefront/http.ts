@@ -1,3 +1,4 @@
+import { previewGuide } from "./preview";
 import { categories, idPattern, imageLimit, listingProblem, slugPattern, videoLimit } from "./model";
 import type { Listing } from "./model";
 import { stripe, stripeReady, validSignature } from "./stripe";
@@ -309,6 +310,9 @@ export async function storefront(request: Request, env: StoreEnv): Promise<Respo
     });
   }
   if (!api) return;
+  if (path === "/api/shop/catalog" && request.method === "GET" && (!env.SHOP_DB || !env.SHOP_MEDIA)) {
+    return json({ listings: [previewGuide], preview: true, checkoutReady: false });
+  }
   if (!env.SHOP_DB || !env.SHOP_MEDIA) return error("Test shop storage is waiting for configuration.", 503);
   const store = env as Store;
   const method = request.method;

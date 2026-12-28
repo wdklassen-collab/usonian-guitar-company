@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { categories, money } from "../../storefront/model";
 import type { Listing } from "../../storefront/model";
+import { Guide } from "./Guide";
 import { GalleryMedia, shopApi } from "./common";
 
 type Line = { slug: string; variantId: string; quantity: number };
-const cartKey = "usonian-test-shop-cart";
+
 
 export default function Shop() {
+  const [preview, setPreview] = useState(false);
+  const cartKey = preview ? "usonian-preview-guide-cart" : "usonian-test-shop-cart";
   const [listings, setListings] = useState<Listing[]>();
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
@@ -29,24 +32,28 @@ export default function Shop() {
     const returned = params.get("checkout") === "complete";
     const target = params.get("product") ?? "";
     setSlug(target);
-    setComplete(returned);
+    shopApi<{ listings: Listing[]; checkoutReady: boolean; preview?: boolean }>("catalog").then(result => {
+      setPreview(!!result.preview);
+      setComplete(returned && !result.preview);
+      setListings(result.listings);
+      setCheckoutReady(!result.preview && result.checkoutReady);
+    }).catch(failure => setError(failure.message));
+  }, []);
+  useEffect(() => {
+    if (!listings) return;
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(cartKey) ?? "[]");
-      if (!returned && Array.isArray(saved)) setCart(saved.filter(item =>
+      if (!complete && Array.isArray(saved)) setCart(saved.filter(item =>
         typeof item?.slug === "string" && typeof item.variantId === "string" &&
         Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 20).slice(0, 10));
     } catch { /* The cart also works without browser storage. */ }
     setRestored(true);
-    shopApi<{ listings: Listing[]; checkoutReady: boolean }>("catalog").then(result => {
-      setListings(result.listings);
-      setCheckoutReady(result.checkoutReady);
-    }).catch(failure => setError(failure.message));
-  }, []);
+  }, [listings, cartKey, complete]);
   useEffect(() => {
     if (restored) {
       try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch { /* Storage is optional. */ }
     }
-  }, [cart, restored]);
+  }, [cart, restored, cartKey]);
 
   const product = listings?.find(item => item.slug === slug);
   const option = product?.variants.find(item => item.id === variant && item.available)
@@ -67,6 +74,8 @@ export default function Shop() {
     setCart(existing ? cart.map(item => item === existing ? { ...item, quantity: item.quantity + 1 } : item)
       : [...cart, { slug: product.slug, variantId: option.id, quantity: 1 }]);
     setAttempt("");
+    setCartOpen(true);
+    window.scrollTo(0, 0);
     setNotice(product.title + " added to your cart.");
   }
 
@@ -92,9 +101,12 @@ export default function Shop() {
 
   return <>
     <div className="shop-heading">
-      <section><p className="eyebrow">Usonian Guitar Co.</p><h1>{product?.title ?? "Lutherie Tools"}</h1>
-        {!product && <p>Jigs, guides and templates from our Colorado workshop.</p>}</section>
-      <button className="button secondary" type="button" onClick={() => setCartOpen(!cartOpen)} aria-expanded={cartOpen}>
+      {preview ? <div className="guide-crumb">
+        {product ? <a href="/shop/">← Back to shop</a> : <strong>Workshop store</strong>}
+        <span>Preview</span>
+      </div> : <section><p className="eyebrow">Usonian Guitar Co.</p><h1>{product?.title ?? "Lutherie Tools"}</h1>
+        {!product && <p>Jigs, guides and templates from our Colorado workshop.</p>}</section>}
+      <button className="button secondary" type="button" onClick={() => { setCartOpen(!cartOpen); setNotice(""); }} aria-expanded={cartOpen}>
         Cart ({cart.reduce((count, item) => count + item.quantity, 0)})
       </button>
     </div>
@@ -114,17 +126,20 @@ export default function Shop() {
           }
         }} /></label>
         <span>{line.option ? money(line.option.cents * line.quantity) : "—"}</span>
-        <button className="button secondary" disabled={busy} onClick={() => { setCart(cart.filter((_, position) => position !== index)); setAttempt(""); }}>Remove</button>
+        <button className="button secondary" disabled={busy} onClick={() => { setNotice(""); setCart(cart.filter((_, position) => position !== index)); setAttempt(""); }}>Remove</button>
       </div>)}
       {cartRows.length > 0 && <div className="shop-actions">
         <strong>Subtotal {money(total)}</strong>
         <button className="button primary" disabled={busy || !checkoutReady || cartRows.some(line => !line.option)} onClick={checkout}>
           {busy ? "Opening Stripe…" : "Test checkout"}
         </button>
-        {!checkoutReady && <p>Stripe test checkout is awaiting configuration.</p>}
+        {!checkoutReady && <p>{preview ? "Preview only. Checkout and shipping are disabled." : "Stripe test checkout is awaiting configuration."}</p>}
       </div>}
     </section>}
-    {product ? <section className="shop-detail">
+    {preview && listings?.length ? <>
+      {slug && !product && <p role="status">That item is unavailable. Here’s the featured guide.</p>}
+      <Guide item={listings[0]} detail={!!product} add={add} />
+    </> : product ? <section className="shop-detail">
       <div className="shop-gallery">{product.media.map(item => <GalleryMedia key={item.key} item={item} listing={product} />)}</div>
       <div className="shop-panel">
         <a className="text-link" href="/shop/">All products</a>
