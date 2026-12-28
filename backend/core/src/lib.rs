@@ -2,11 +2,13 @@
 mod headstock;
 mod neck;
 mod side;
+mod spacing;
 mod svg;
 pub use headstock::{headstock, HeadstockRequest};
 pub use neck::{neck, NeckRequest};
 use serde::{Deserialize, Serialize};
 pub use side::{side, Parameters, SideRequest};
+pub use spacing::{spacing, SpacingRequest};
 
 pub const API_VERSION: &str = "v1";
 #[derive(Debug, Serialize)]
@@ -144,6 +146,9 @@ pub fn generate(tool: &str, input: &str) -> String {
             .and_then(|v| serde_json::to_value(v).map_err(|_| invalid("Serialization failed"))),
         "headstock" => decode::<HeadstockRequest>(input)
             .and_then(headstock)
+            .and_then(|v| serde_json::to_value(v).map_err(|_| invalid("Serialization failed"))),
+        "fret-spacing" => decode::<SpacingRequest>(input)
+            .and_then(spacing)
             .and_then(|v| serde_json::to_value(v).map_err(|_| invalid("Serialization failed"))),
         "fretboard" => decode::<FretboardRequest>(input)
             .and_then(fretboard)

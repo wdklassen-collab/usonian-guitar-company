@@ -73,6 +73,17 @@ try {
     await page.getByText('Calculated by Rust · millimeters',{exact:true}).waitFor();
     assert.ok((await page.locator('#statDepth').innerText()).includes('730.0'));
     await page.screenshot({path:'/tmp/usonian-side-rust.png',fullPage:true});
+    await page.goto('http://127.0.0.1:3000/fret-spacing-calculator/?engine=rust');
+    await page.getByText('Calculated by Rust',{exact:true}).waitFor();
+    await page.getByLabel('Scale length').fill('25.34 in');
+    await page.getByRole('combobox',{name:'Units',exact:true}).selectOption('mm');
+    await page.getByText('Calculated by Rust',{exact:true}).waitFor();
+    const table=page.locator('tbody');
+    assert.equal(await table.locator('tr').count(),24);
+    assert.equal(await table.locator('tr').nth(11).locator('td').nth(1).innerText(),'321.818');
+    const rustRows=await table.innerText();
+    await page.getByLabel('Calculation engine').selectOption('browser');
+    assert.equal(await table.innerText(),rustRows);
     await page.goto('http://127.0.0.1:3000/neck-template/?engine=rust');
     await page.locator('#scale').fill('25.34in');
     await page.locator('#units').selectOption('mm');
