@@ -52,6 +52,7 @@
     });
     const select=document.getElementById('preset');
     if(select&&select.value!==currentPreset) select.value=currentPreset;
+    window.markPresetUnits?.();
     if(typeof window.render==='function') window.render();
   }
 

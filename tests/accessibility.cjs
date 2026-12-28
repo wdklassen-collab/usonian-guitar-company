@@ -39,6 +39,26 @@ async function run() {
           await page.locator('[data-view="'+view+'"]').press('Enter');
           await page.locator('#canvas svg').first().waitFor();
         }
+        await page.setViewportSize({width:1280,height:720});
+        const drawing=page.locator('#canvas svg[aria-label="Top view"]');
+        const bounds=await drawing.boundingBox();
+        assert.ok(bounds.y>=0 && bounds.y+bounds.height<=720);
+        const upper=await drawing.locator('[data-usonian-handle="upper-pos"]').boundingBox();
+        const lower=await drawing.locator('[data-usonian-handle="lower-pos"]').boundingBox();
+        assert.ok(upper.y<lower.y && Math.abs(upper.x-lower.x)<1);
+        for(const [name,id,dx,dy] of [['waist-width','waistWidth',8,0],['upper-pos','upperBoutPos',0,9]]){
+          const box=await drawing.locator('[data-usonian-handle="'+name+'"]').boundingBox();
+          const field=page.locator('#'+id), before=parseFloat(await field.inputValue());
+          const x=box.x+box.width/2,y=box.y+box.height/2;
+          await page.mouse.move(x,y);
+          await page.mouse.down();
+          await page.mouse.move(x+dx,y+dy,{steps:4});
+          const during=await field.inputValue();
+          assert.ok(parseFloat(during)>before);
+          await page.mouse.up();
+          assert.equal(await field.inputValue(),during);
+        }
+        await page.locator('#resetBtn').click();
       }
       await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
       for (const width of [1280,320]) {

@@ -59,105 +59,98 @@
     if(key==='waist') return [p.upperBoutPos+gap,Math.max(p.upperBoutPos+gap,p.lowerBoutPos-gap)];
     return [p.waistPos+gap,Math.max(p.waistPos+gap,p.bodyLength-gap)];
   }
-  function setInput(id,value){
-    const el=document.getElementById(id); if(!el) return;
-    el.value=value.toFixed(1);
-    el.dispatchEvent(new Event('input',{bubbles:true}));
-  }
   function applyOmDefaults(){
     // Once installed, the preset selector owns defaults. A queued startup
     // frame must not overwrite a selected preset or the user's edits.
     if(window.usonianSidePresets) return;
     Object.entries(omDefaults).forEach(([id,value])=>{
       const el=document.getElementById(id);
-      if(el) el.value=String(value);
+      if(el) el.value=String(value)+" mm";
     });
     if(typeof window.render==='function') window.render();
     decorate();
   }
-  function setPos(def,value){
-    const p=params(); if(!p) return;
-    const b=posBounds(def.key,p);
-    setInput(def.pos,Math.max(b[0],Math.min(b[1],value)));
-  }
-  function setWidth(def,value){
-    const v=Math.max(40,Math.min(600,value));
-    setInput(def.width,v);
-  }
-  function clientToSvg(svg,x,y){
-    const ctm=svg.getScreenCTM(); if(!ctm) return null;
-    const pt=svg.createSVGPoint(); pt.x=x; pt.y=y;
-    return pt.matrixTransform(ctm.inverse());
+  // Capture on the persistent canvas. Each render replaces the SVG itself.
+  const canvas=document.getElementById('canvas');
+  function start(e,svg,def,kind,sign){
+    if(active||e.button!==0)return;
+    const field=document.getElementById(def[kind]);
+    const matrix=svg.getScreenCTM();
+    if(field.disabled||!matrix)return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const p=params(), inverse=matrix.inverse();
+    const origin=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse);
+    const unit=field.value.trim().match(/(in|mm|ft)$/i)?.[1].toLowerCase()||document.getElementById('entryUnits').value;
+    active={pointer:e.pointerId,field,unit,kind,sign,origin,inverse,initial:p[field.id],
+      bounds:kind==='pos'?posBounds(def.key,p):[40,600]};
+    const box=svg.viewBox.baseVal;
+    window.sideDragBox=[box.x,box.y,box.width,box.height];
+    field.classList.add('dragging');
+    const help=document.getElementById('handleHelp');
+    help.style.minHeight=help.offsetHeight+'px';
+    if(matchMedia('(min-width:761px)').matches){
+      const panel=field.closest('aside'),r=field.getBoundingClientRect(),a=panel.getBoundingClientRect();
+      if(r.top<a.top+24||r.bottom>a.bottom-6)panel.scrollTop+=r.top-a.top-a.height/2;
+    }
   }
 
   function decorate(){
-    const svg=document.querySelector('svg[aria-label="Top view"]');
-    if(!svg) return;
+    const svg=document.querySelector('#canvas svg[aria-label="Top view"]');
+    if(!svg||document.getElementById('profileSource').value==='trace00')return;
     svg.querySelectorAll('[data-usonian-handle]').forEach(n=>n.remove());
-    const p=params(); if(!p) return;
-
-    stations.forEach(def=>{
-      const x=p[def.pos];
-      const half=p[def.width]/2;
-      const yTop=-half;
-
-      const posGroup=document.createElementNS(svgNS,'g');
-      posGroup.setAttribute('data-usonian-handle',def.key+'-pos');
-      const posHalo=document.createElementNS(svgNS,'circle');
-      posHalo.setAttribute('cx',x); posHalo.setAttribute('cy','0'); posHalo.setAttribute('r','13');
-      posHalo.setAttribute('fill','transparent'); posHalo.style.touchAction='none'; posHalo.style.cursor='ew-resize';
-      const posCircle=document.createElementNS(svgNS,'circle');
-      posCircle.setAttribute('cx',x); posCircle.setAttribute('cy','0'); posCircle.setAttribute('r','6.5');
-      posCircle.setAttribute('fill','#fff'); posCircle.setAttribute('stroke','#9b5f36'); posCircle.setAttribute('stroke-width','2');
-      posCircle.style.pointerEvents='none';
-      const posGrip=document.createElementNS(svgNS,'path');
-      posGrip.setAttribute('d',`M ${x-3.2} -2.5 L ${x+3.2} -2.5 M ${x-3.2} 2.5 L ${x+3.2} 2.5`);
-      posGrip.setAttribute('stroke','#9b5f36'); posGrip.setAttribute('stroke-width','1.2'); posGrip.setAttribute('fill','none'); posGrip.style.pointerEvents='none';
-      posHalo.addEventListener('pointerdown',e=>{e.preventDefault();active={kind:'pos',def,pointerId:e.pointerId};});
-      posGroup.append(posHalo,posCircle,posGrip); svg.appendChild(posGroup);
-
-      const widthGroup=document.createElementNS(svgNS,'g');
-      widthGroup.setAttribute('data-usonian-handle',def.key+'-width');
-
-      const guide=document.createElementNS(svgNS,'line');
-      guide.setAttribute('x1',x); guide.setAttribute('x2',x); guide.setAttribute('y1',yTop); guide.setAttribute('y2','0');
-      guide.setAttribute('stroke','#2f6fb0'); guide.setAttribute('stroke-width','0.8'); guide.setAttribute('stroke-dasharray','3 3');
-      guide.style.pointerEvents='none';
-
-      const halo=document.createElementNS(svgNS,'circle');
-      halo.setAttribute('cx',x); halo.setAttribute('cy',yTop); halo.setAttribute('r','13'); halo.setAttribute('fill','transparent');
-      halo.style.touchAction='none'; halo.style.cursor='ns-resize';
-      halo.addEventListener('pointerdown',e=>{e.preventDefault();active={kind:'width',def,pointerId:e.pointerId};});
-
-      const c=document.createElementNS(svgNS,'circle');
-      c.setAttribute('cx',x); c.setAttribute('cy',yTop); c.setAttribute('r','6.5'); c.setAttribute('fill','#fff');
-      c.setAttribute('stroke','#2f6fb0'); c.setAttribute('stroke-width','2'); c.style.pointerEvents='none';
-
-      widthGroup.append(guide,halo,c);
-      svg.appendChild(widthGroup);
-    });
+    const p=params();
+    for(const def of stations){
+      const y=p[def.pos];
+      for(const sign of [0,-1,1]){
+        const kind=sign?'width':'pos',x=sign*p[def.width]/2;
+        const group=document.createElementNS(svgNS,'g');
+        group.setAttribute('data-usonian-handle',def.key+'-'+kind+(sign===-1?'-left':''));
+        group.setAttribute('transform',`translate(${x} ${y})`);
+        group.style.cursor=sign?'ew-resize':'ns-resize';
+        group.style.touchAction='none';
+        const color=sign?'#225e95':'#92502d';
+        group.innerHTML=`<title>${def.label} ${sign?'width':'position'}</title>
+          <circle r="15" fill="transparent"/>
+          <circle r="8" fill="white" stroke="${color}" stroke-width="2"/>
+          <path transform="rotate(${sign?0:90})" d="M -2 -3 L -5 0 L -2 3 M 2 -3 L 5 0 L 2 3" stroke="${color}" stroke-width="1.5" fill="none"/>`;
+        group.addEventListener('pointerdown',e=>start(e,svg,def,kind,sign));
+        svg.appendChild(group);
+      }
+    }
   }
 
-  window.addEventListener('pointermove',e=>{
-    if(!active||e.pointerId!==active.pointerId) return;
-    const svg=document.querySelector('svg[aria-label="Top view"]'); if(!svg) return;
-    const pt=clientToSvg(svg,e.clientX,e.clientY); if(!pt) return;
-    e.preventDefault();
-    if(active.kind==='pos') setPos(active.def,pt.x);
-    else setWidth(active.def,Math.abs(pt.y)*2);
-  },{passive:false});
-  window.addEventListener('pointerup',e=>{if(active&&e.pointerId===active.pointerId) active=null;});
-  window.addEventListener('pointercancel',()=>{active=null;});
-
-  const canvas=document.getElementById('canvas');
-  if(canvas&&!canvas.__usonianHandleObserver){
-    let scheduled=false;
-    const observer=new MutationObserver(()=>{
-      if(scheduled) return; scheduled=true;
-      requestAnimationFrame(()=>{scheduled=false;decorate();});
-    });
-    observer.observe(canvas,{childList:true,subtree:false});
-    canvas.__usonianHandleObserver=observer;
+  function move(e){
+    if(!active||active.pointer!==e.pointerId)return;
+    const {field,unit,kind,sign,origin,inverse,initial,bounds}=active;
+    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse);
+    const delta=kind==='pos'?pt.y-origin.y:2*sign*(pt.x-origin.x);
+    if(!delta&&!active.moved)return;
+    active.moved=true;
+    const mm=Math.max(bounds[0],Math.min(bounds[1],initial+delta));
+    const value=(mm/({mm:1,in:25.4,ft:304.8})[unit]).toFixed(unit==='mm'?1:unit==='in'?4:5)+' '+unit;
+    if(field.value===value)return;
+    field.value=value;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    const help=document.getElementById('handleHelp');
+    help.textContent=field.labels[0].textContent.trim()+' · '+value;
+  }
+  function finish(e){
+    if(!active||active.pointer!==e.pointerId)return;
+    if(e.type==='pointerup')move(e);
+    active.field.classList.remove('dragging');
+    active=null;
+    window.sideDragBox=null;
+    const help=document.getElementById('handleHelp');
+    help.style.minHeight='';
+    help.innerHTML=helpText;
+    window.render();
+  }
+  const helpText=document.getElementById('handleHelp')?.innerHTML;
+  if(canvas){
+    canvas.addEventListener('pointermove',move);
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,finish);
+    new MutationObserver(decorate).observe(canvas,{childList:true});
   }
 
   const resetBtn=document.getElementById('resetBtn');
