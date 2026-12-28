@@ -20,7 +20,7 @@ export async function GET() {
   const scriptStart = sourceHTML.indexOf('<!-- Side template scripts -->');
   const closingBody = sourceHTML.lastIndexOf('</body>');
   if (scriptStart < 0 || closingBody < scriptStart || scripts.some(script => !script.trim())) {
-    return new Response('Side Template Generator is temporarily unavailable.', { status: 502 });
+    return new Response('Body and Side Template Generator is temporarily unavailable.', { status: 502 });
   }
   const html = sourceHTML.slice(0, scriptStart) +
     scripts.map(script => `<script>${script.replace(/<\/script/gi, '<\\/script')}</script>`).join('') +
