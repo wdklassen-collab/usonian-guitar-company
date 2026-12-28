@@ -39,16 +39,24 @@
   }
   window.sampleGeometry=function(p){
     if(!remote())return browserGeometry(p);
+    // During pointer capture, render locally at the drag scale. Only a fresh
+    // server result may be used for print or export after release.
+    if(window.sideDragBox){
+      if(desired!==null)reset();
+      report('Editing outline · Rust recalculates on release');
+      return browserGeometry(p);
+    }
     const request=requestFor(p),key=JSON.stringify(request);
     queue(key,request);
     if(completed?.key===key)return completed.data;
     if(failure)throw new Error(failure);
-    throw new Error('Calculating with Rust…');
+    throw Object.assign(new Error('Calculating with Rust…'),{pending:true});
   };
   engine.addEventListener('change',()=>{reset();report(remote()?'Calculating with Rust…':'Calculated in this browser');window.render();});
   // Never export or print a previous response while new dimensions are pending.
   document.addEventListener('click',event=>{
     if(!remote()||!event.target.closest?.('#exportTop, #exportSide, #exportCombined, #printTiles'))return;
+    if(window.sideDragBox){event.preventDefault();event.stopImmediatePropagation();return;}
     try{window.sampleGeometry(window.readInputs());}catch(error){event.preventDefault();event.stopImmediatePropagation();report(error.message);}
   },true);
   if(new URLSearchParams(window.location.search).get('engine')==='rust')engine.value='rust';
