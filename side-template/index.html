@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Usonian Side Template Generator</title>
+<title>Usonian Body and Side Template Generator</title>
 <style>
   :root{
     --bg:#f5f2ec;
@@ -102,7 +102,7 @@
     border:1px solid var(--line);
     border-radius:10px;
     padding:12px;
-    min-height:620px;
+    min-height:0;
   }
   svg{width:100%;height:auto;display:block}
   .note{
@@ -159,13 +159,50 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
  .preview-wrap svg#preview,#previewWrap #preview{min-width:0;min-height:0;height:auto}
  .preview-wrap,#previewWrap{min-height:0}
 }
+@media screen {
+  main{min-height:0;grid-template-columns:minmax(310px,350px) minmax(0,1fr)}
+  main>aside{padding:12px;min-height:0;scrollbar-gutter:stable}
+  section.workspace{min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px}
+  .tabs,.statbar{margin:0}
+  .canvas{flex:1 1 0;padding:6px;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr)}
+  #canvas>svg{height:100%;width:100%;min-width:0;min-height:0}
+  #geometry-error:empty{display:none}
+  .outline-fields input{font-variant-numeric:tabular-nums}
+  .outline-fields input.dragging{background:#fff1d9;outline:2px solid #995322}
+  .handle-help{margin:0;text-align:center;font-size:12px;line-height:1.5;color:#55493e}
+  .handle-help b{color:#225e95}
+  .handle-help strong{color:#8a4927}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid input{min-width:0}
+}
+@media screen and (min-width:761px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+  main{flex:1 1 auto;min-height:320px;grid-template-rows:minmax(0,1fr)}
+  header{padding:10px 18px}
+  .workspace{overflow:auto}
+  .canvas{min-height:150px}
+}
+@media screen and (max-width:760px){
+  main{display:flex;flex-direction:column}
+  section.workspace{order:-1;padding:9px;gap:6px;height:clamp(310px,calc(100dvh - var(--top-space,160px) - 8px),820px);flex:none}
+  header{padding:8px 12px}
+  header h1{font-size:18px}
+  header p{display:none}
+  .tabs{gap:4px}
+  .tabs button{font-size:13px;padding:7px 3px}
+  .statbar{gap:4px}
+  .stat{padding:3px 5px;font-size:11px}
+  .canvas{min-height:145px}
+  main>aside{overflow:visible;scrollbar-gutter:auto}
+}
+@media print{.handle-help{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#exportTop">Skip to export controls</a>
 <a class="skip" href="/accessibility/">Accessibility and help</a>
 <header>
-  <h1>Usonian Side Template Generator</h1>
+  <h1>Usonian Body and Side Template Generator</h1>
   <p>Measured and calculated body outlines · developed side contours</p>
 </header>
 
@@ -183,38 +220,40 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
     </div>
   </div>
 
-  <div class="group">
-    <h2>Body / Radius</h2>
-    <label>Profile Source<select id="profileSource"><option value="calculated">Calculated back surface</option><option value="trace00">00 plan trace (literal template)</option></select></label>
+  <div class="group outline-fields">
+    <h2>Body Outline Geometry</h2>
     <div class="grid">
-      <label>Body Length (mm)<input id="bodyLength" type="number" step="0.1"></label>
-      <label>Back Radius (mm)<input id="backRadius" type="number" step="1"></label>
-      <label>Neck Depth (mm)<input id="neckDepth" type="number" step="0.1"></label>
-      <label>Tail Depth (mm)<input id="tailDepth" type="number" step="0.1"></label>
-      <label>Neck Extension (mm)<input id="neckExtension" type="number" step="0.1"></label>
-      <label>Tail Extension (mm)<input id="tailExtension" type="number" step="0.1"></label>
-      <label>Top Thickness (mm)<input id="topThickness" type="number" min="0" step="0.1"></label>
-      <label>Back Thickness (mm)<input id="backThickness" type="number" min="0" step="0.1"></label>
-      <label>Trimming Allowance (mm)<input id="trimAllowance" type="number" min="0" step="0.1"></label>
+      <label>Neck-end Outline Width<input id="neckBlockWidth" type="text" enterkeyhint="next"></label>
+      <label>Tail-end Outline Width<input id="tailBlockWidth" type="text" enterkeyhint="next"></label>
+      <label>Upper Bout Width<input id="upperBoutWidth" type="text" enterkeyhint="next"></label>
+      <label>Upper Bout Position<input id="upperBoutPos" type="text" enterkeyhint="next"></label>
+      <label>Waist Width<input id="waistWidth" type="text" enterkeyhint="next"></label>
+      <label>Waist Position<input id="waistPos" type="text" enterkeyhint="next"></label>
+      <label>Lower Bout Width<input id="lowerBoutWidth" type="text" enterkeyhint="next"></label>
+      <label>Lower Bout Position<input id="lowerBoutPos" type="text" enterkeyhint="next"></label>
     </div>
-    <p class="note">Neck and tail depths are finished outside body depths at the outline ends. Side cutting depth subtracts both plate thicknesses and adds the trimming allowance. Top edge is flat. Back Radius sets one spherical radius for the calculated back surface. Positions are measured from the neck; side stations count from the tail.</p>
-    <p class="note" id="referenceNote" hidden>00 plan comparison uses approximate readings from the supplied image, reshaped from the OM outline. The 15 ft back radius is assumed. This is not a traced 00 outline; its side length is calculated, not forced to 730 mm.</p>
+    <p class="note" id="dreadContourNote" hidden>Dreadnought follows the measured plan outline at 513.3 mm. Developed length includes the half neck face, matching the plan’s approximately 771 mm side template. Extensions are added separately. End widths describe the outline, not the wooden blocks.</p>
+    <p class="note" id="omContourNote" hidden>OM uses the measured DXF outside curve, scaled to 485.8 mm by default. The CNC neck notch is excluded. Side length starts at the neck centerline and includes half the neck face. End widths describe the outline, not the wooden blocks. Bout edits reshape this reference; the measured contour replaces radius controls.</p>
   </div>
 
   <div class="group">
-    <h2>Body Outline Geometry</h2>
-    <p class="note" id="dreadContourNote" hidden>Dreadnought follows the measured plan outline at 513.3 mm. Developed length includes the half neck face, matching the plan’s approximately 771 mm side template. Extensions are added separately. End widths describe the outline, not the wooden blocks.</p>
-    <p class="note" id="omContourNote" hidden>OM uses the measured DXF outside curve, scaled to 485.8 mm by default. The CNC neck notch is excluded. Side length starts at the neck centerline and includes half the neck face. End widths describe the outline, not the wooden blocks. Bout edits reshape this reference; the measured contour replaces radius controls.</p>
+    <h2>Body / Radius</h2>
+    <label>Default input units<select id="entryUnits"><option value="mm">Millimeters</option><option value="in">Inches</option></select></label>
+    <p class="note">Type in or mm after any measurement. Back radius also accepts ft. Drawing dimensions use millimeters.</p>
+    <label>Profile Source<select id="profileSource"><option value="calculated">Calculated back surface</option><option value="trace00">00 plan trace (literal template)</option></select></label>
     <div class="grid">
-      <label>Neck-end Outline Width<input id="neckBlockWidth" type="number" step="0.1"></label>
-      <label>Tail-end Outline Width<input id="tailBlockWidth" type="number" step="0.1"></label>
-      <label>Upper Bout Width<input id="upperBoutWidth" type="number" step="0.1"></label>
-      <label>Upper Bout Position<input id="upperBoutPos" type="number" step="0.1"></label>
-      <label>Waist Width<input id="waistWidth" type="number" step="0.1"></label>
-      <label>Waist Position<input id="waistPos" type="number" step="0.1"></label>
-      <label>Lower Bout Width<input id="lowerBoutWidth" type="number" step="0.1"></label>
-      <label>Lower Bout Position<input id="lowerBoutPos" type="number" step="0.1"></label>
+      <label>Body Length<input id="bodyLength" type="text" enterkeyhint="next"></label>
+      <label>Back Radius<input id="backRadius" type="text" enterkeyhint="next"></label>
+      <label>Neck Depth<input id="neckDepth" type="text" enterkeyhint="next"></label>
+      <label>Tail Depth<input id="tailDepth" type="text" enterkeyhint="next"></label>
+      <label>Neck Extension<input id="neckExtension" type="text" enterkeyhint="next"></label>
+      <label>Tail Extension<input id="tailExtension" type="text" enterkeyhint="next"></label>
+      <label>Top Thickness<input id="topThickness" type="text" enterkeyhint="next"></label>
+      <label>Back Thickness<input id="backThickness" type="text" enterkeyhint="next"></label>
+      <label>Trimming Allowance<input id="trimAllowance" type="text" enterkeyhint="next"></label>
     </div>
+    <p class="note">Neck and tail depths are finished outside body depths at the outline ends. Side cutting depth subtracts both plate thicknesses and adds the trimming allowance. Top edge is flat. Back Radius sets one spherical radius for the calculated back surface. Positions are measured from the neck; side stations count from the tail.</p>
+    <p class="note" id="referenceNote" hidden>00 plan comparison uses approximate readings from the supplied image, reshaped from the OM outline. The 15 ft back radius is assumed. This is not a traced 00 outline; its side length is calculated, not forced to 730 mm.</p>
   </div>
 
   <div class="group">
@@ -246,6 +285,7 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
     <div class="stat" id="statDepth"></div>
   </div>
 
+  <p class="handle-help" id="handleHelp"><b>Blue</b> · drag sideways for width &nbsp; <strong>Brown</strong> · drag up or down for position</p>
   <div class="canvas" id="canvas" role="region" aria-label="Template drawing" aria-describedby="measurements" tabindex="0"></div>
 </section>
 </main>
@@ -274,16 +314,25 @@ const defaults = {
 const inputIds = Object.keys(defaults);
 let currentView = "top";
 
-function mm(v){ return Number(v) || 0; }
+function sideValue(id){
+  const input=document.getElementById(id);
+  const m=input.value.trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(mm|in|ft)?$/i);
+  const unit=m?.[2]?.toLowerCase()||document.getElementById("entryUnits").value;
+  const value=m?Number(m[1])*({mm:1,in:25.4,ft:304.8})[unit]:NaN;
+  return {value,display:m?m[1]+" "+unit:""};
+}
 function readInputs(){
-  const o = {};
-  inputIds.forEach(id => o[id] = mm(document.getElementById(id).value));
-  return o;
+  return Object.fromEntries(inputIds.map(id=>[id,sideValue(id).value]));
 }
 function writeInputs(o){
-  inputIds.forEach(id => document.getElementById(id).value = o[id]);
+  inputIds.forEach(id=>document.getElementById(id).value=o[id]+" mm");
 }
-
+function markPresetUnits(){
+  for(const id of inputIds){
+    const field=document.getElementById(id);
+    if(field.value&&!/[a-z]/i.test(field.value))field.value+=" mm";
+  }
+}
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 
 /* Shape-preserving cubic Hermite interpolation (PCHIP-like).
@@ -476,7 +525,18 @@ function topViewSVG(p, g, standalone=false){
       ${body}
     </svg>`;
   }
-  return `<svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" aria-label="Top view">${body}</svg>`;
+  // Portrait coordinates are display-only. The physical SVG above stays neck-left.
+  const guides=stations.map(([name,x,w])=>
+    `<line x1="${-w/2}" x2="${w/2}" y1="${x}" y2="${x}" stroke="#b8b0a8" stroke-dasharray="4 4"/>
+     <text x="-13" y="${x-8}" font-size="12" text-anchor="end" fill="#57493d">${name}</text>`).join('');
+  const box=window.sideDragBox||[vbY,vbX,vbH,vbW];
+  return `<svg viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-label="Top view">
+    <path transform="rotate(90)" d="${outline}" fill="none" stroke="#26221f" stroke-width="1.2"/>
+    <line x1="0" y1="0" x2="0" y2="${p.bodyLength}" stroke="#9b5f36" stroke-dasharray="5 4"/>
+    ${guides}
+    <text x="0" y="-8" text-anchor="middle" font-size="11" fill="#614635">Neck</text>
+    <text x="0" y="${p.bodyLength+16}" text-anchor="middle" font-size="11" fill="#614635">Tail</text>
+  </svg>`;
 }
 
 function sideViewSVG(p,g,standalone=false){
@@ -555,11 +615,18 @@ function combinedSVG(p,g,standalone=false){
 }
 
 function render(){
+  const help=document.getElementById('handleHelp');
+  if(help)help.hidden=currentView!=='top'||document.getElementById('profileSource').value==='trace00';
   const errorMessage=document.getElementById('geometry-error'); if(errorMessage) errorMessage.textContent='';
   const p=readInputs();
   let g;
-  try{ g=sampleGeometry(p); }
+  try{
+    const invalid=inputIds.find(id=>!Number.isFinite(p[id]));
+    if(invalid)throw Error("Enter a number with in, mm or ft for "+document.getElementById(invalid).parentElement.textContent.trim()+".");
+    g=sampleGeometry(p);
+  }
   catch(error){
+    if(error.pending && currentView==='top' && document.querySelector('#canvas svg[aria-label="Top view"]'))return;
     if(errorMessage) errorMessage.textContent=error.message;
     document.getElementById('canvas').textContent=errorMessage?'':error.message;
     document.getElementById('statDepth').textContent='Check dimensions';
@@ -600,8 +667,29 @@ function exportCombined(){
 }
 
 /* Letter portrait, dimensions in mm */
+const main=document.querySelector('main');
+const fitWorkspace=()=>main.style.setProperty('--top-space',main.offsetTop+'px');
+const layoutObserver=new ResizeObserver(fitWorkspace);
+layoutObserver.observe(document.querySelector('header'));
+fitWorkspace();
 writeInputs(defaults);
-inputIds.forEach(id=>document.getElementById(id).addEventListener('input',render));
+const entryOrder=Array.from(document.querySelectorAll("aside input")).map(el=>el.id).filter(id=>inputIds.includes(id));
+entryOrder.forEach((id,i)=>{
+  const field=document.getElementById(id);
+  field.addEventListener("focus",()=>field.select());
+  field.addEventListener("input",()=>render());
+  field.addEventListener("blur",()=>{const {display}=sideValue(id);if(display)field.value=display;render()});
+  field.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.isComposing){e.preventDefault();document.getElementById(entryOrder[i+1]||"exportTop").focus()}
+  });
+});
+document.getElementById("entryUnits").addEventListener("change",()=>render());
+document.addEventListener("click",e=>{
+  if(e.target.closest?.("#printTiles,#exportTop,#exportCombined,#exportSide")&&
+    inputIds.some(id=>!Number.isFinite(sideValue(id).value))){
+    e.preventDefault();e.stopImmediatePropagation();render();
+  }
+},true);
 document.getElementById('resetBtn').addEventListener('click',()=>{writeInputs(defaults);render();});
 document.getElementById('exportTop').addEventListener('click',exportTop);
 document.getElementById('exportSide').addEventListener('click',exportSide);
@@ -616,5 +704,16 @@ document.querySelectorAll('.tab').forEach(btn=>{
 });
 render();
 </script>
+<!-- Side template scripts -->
+<script src="/side-template/om-curves.js"></script>
+<script src="/side-template/curve-tuning.js"></script>
+<script src="/side-template/upper-curve-handles.js"></script>
+<script src="/side-template/presets.js"></script>
+<script src="/side-template/defaults.js"></script>
+<script src="/side-template/om-dxf.js"></script>
+<script src="/side-template/dread-pdf.js"></script>
+<script src="/side-template/plan00-reference.js"></script>
+<script src="/side-template/developed-side.js"></script>
+<script src="/side-template/print-fix.js"></script>
 </body>
 </html>

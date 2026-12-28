@@ -11,7 +11,7 @@ const tools = [
   ["Fret Spacing Calculator", "Calculate precise fret positions from the nut and spacing between consecutive frets.", "/fret-spacing-calculator/"],
   ["Fretboard Generator", "Lay out, save, print, and export custom fretboards.", "/fretboard-generator/"],
   ["Neck Template Generator", "Create bolt-on neck side profiles, SVG files, and full-size paper templates.", "/neck-template/"],
-  ["Side Template Generator", "Create OM and Dreadnought side templates with adjustable back radius, SVG exports, and full-size tiled printing.", "/side-template/"],
+  ["Body and Side Template Generator", "Shape the body outline, adjust the back radius, and preview the unbent side. Export SVGs or print full-size side templates.", "/side-template/"],
   ["Radius Dish Creator", "Generate STL and CNC toolpaths for radius dishes.", "/radiusdishcreator/"],
 ];
 const nutGuides = [
