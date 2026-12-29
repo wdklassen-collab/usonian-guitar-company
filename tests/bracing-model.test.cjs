@@ -1,0 +1,20 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync('bracing-template/index.html','utf8').match(/<script>([\s\S]*)<\/script>/)[1];
+const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{value:'',innerHTML:'',textContent:'',setAttribute(k,v){this[k]=v},add(){},max:500,min:0});return nodes.get(id)}
+const samples=Array.from({length:501},(_,x)=>({x,w:x===0?55:x===500?0:390*Math.sin(Math.PI*x/500)**.65}));
+const ctx=vm.createContext({document:{getElementById:node},sessionStorage:{getItem:()=>JSON.stringify({preset:'om14',length:500,samples,source:'test'}),removeItem(){}},Option:function(){},console});
+vm.runInContext(source,ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('model.items.length'),10);
+assert.ok(node('drawing').innerHTML.includes('bodyClip'));
+const old=run('JSON.stringify(anchor(model.items.find(b=>b.kind==="tone")))');
+run('xBrace().y+=20;sync()');
+assert.notEqual(run('JSON.stringify(anchor(model.items.find(b=>b.kind==="tone")))'),old);
+run('add("bridge",{x:0,y:250})');assert.equal(run('model.items.length'),11);
+run('$("duplicate").onclick()');assert.equal(run('model.items.length'),12);
+run('$("remove").onclick()');assert.equal(run('model.items.length'),11);
+run('model.holeD=104;sync()');assert.ok(node('drawing').innerHTML.includes('r="52"'));
+run('selected=xBrace().id;$("remove").onclick()');assert.equal(run('xBrace()'),undefined);assert.equal(run('model.items.length'),10);
+run('defaults()');assert.equal(run('model.items.length'),10);
+assert.ok(run('model.items.every(validItem)'));
+console.log('PASS: initialization, body geometry, X-linked movement, toolbox add, duplicate/delete, soundhole, X deletion, reset, model validation.');

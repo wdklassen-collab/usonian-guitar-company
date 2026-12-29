@@ -262,7 +262,7 @@ main>*,main .panel,.layout>*,.saved-row>*{min-width:0}
   <div class="group">
     <h2>Export</h2>
     <div class="buttons">
-      <button id="exportTop">Top SVG</button>
+      <button id="exportTop">Top SVG</button><button id="openBracing">Open in Bracing Tool</button>
       <button id="exportSide">Side SVG</button>
       <button id="exportCombined">Combined SVG</button>
       <button id="printTiles" class="primary">Tiled Print</button>
@@ -696,6 +696,14 @@ document.addEventListener("click",e=>{
   }
 },true);
 document.getElementById('resetBtn').addEventListener('click',()=>{writeInputs(defaults);render();});
+document.getElementById('openBracing').addEventListener('click',()=>{
+  try {
+    const p=readInputs(), g=sampleGeometry(p);
+    const body={preset:document.getElementById('preset').value,length:p.bodyLength,samples:(g.topSamples||g.samples).map(({x,w})=>({x,w})),source:'Custom outline from Body & Side Tool'};
+    sessionStorage.setItem('usonian.bracing.body.v1',JSON.stringify(body));
+    location.assign('/bracing-template/');
+  } catch(error) {document.getElementById('geometryStatus').textContent=error.message;}
+});
 document.getElementById('exportTop').addEventListener('click',exportTop);
 document.getElementById('exportSide').addEventListener('click',exportSide);
 document.getElementById('exportCombined').addEventListener('click',exportCombined);
