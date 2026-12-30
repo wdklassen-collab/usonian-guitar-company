@@ -1,5 +1,5 @@
 @import "tailwindcss";
-:root{--ink:#241e18;--walnut:#3d281b;--copper:#b65f32;--cream:#f3ebdd;--paper:#fbf7ee;--sage:#66705a;--line:#d5c9b7;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--display:"Avenir Next","Century Gothic",Futura,var(--sans)}
+:root{--ink:#241e18;--walnut:#4B2E15;--copper:#C16E36;--copper-accessible:#995022;--sandstone:#E6D5B8;--charcoal:#2E2E2E;--digital-white:#FFFFFF;--cream:#f3ebdd;--paper:#fbf7ee;--sage:#66705a;--line:#d5c9b7;--sans:"Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;--display:"P22 Eaglefeather",Montserrat,var(--sans)}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -30,7 +30,7 @@ nav a:hover{color:#9c4b25}
 
 .button{display:inline-block;padding:15px 22px;text-decoration:none;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--walnut)}
 .button.primary{background:var(--walnut);color:#fff}
-.button.primary:hover{background:var(--copper);border-color:var(--copper)}
+.button.primary:hover{background:var(--copper-accessible);border-color:var(--copper-accessible)}
 .button.secondary:hover{background:var(--cream)}
 
 .hero-art{position:relative;background:var(--walnut);min-height:560px;overflow:hidden;color:var(--cream);isolation:isolate}
@@ -187,3 +187,6 @@ footer>*{min-width:0}
  .tool-list>.tool-link,.nut-dropdown summary{grid-template-columns:24px minmax(0,1fr) auto;gap:8px;overflow-wrap:anywhere}
  .contact a{max-width:100%;white-space:normal}
 }
+
+/* Brand v2: font files must not be hosted until licensing is verified. */
+.access-page h1,.access-page h2{font-family:var(--display)}
