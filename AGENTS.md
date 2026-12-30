@@ -1,0 +1,2 @@
+# Usonian repository instructions
+Read [brand standards](docs/BRAND_STYLE.md) and [accessibility requirements](ACCESSIBILITY.md) before changing UI, generated documents or product branding. Apply the approved typography hierarchy and accessible palette. Do not commit proprietary font binaries without verified redistribution rights. Preserve existing accessibility fixes and run relevant tests, including accessibility checks, before merging. Develop on a branch and do not deploy production without owner authorization. Report actual test results and remaining limitations.
